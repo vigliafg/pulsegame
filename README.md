@@ -106,10 +106,16 @@ quella della pagina.
 
 ## Scelte di progetto
 
-**Perché il feedback è un numero e non colori.** Un conteggio da 0 a 6 si legge a ogni età
-e con ogni scolarità; verde/giallo/grigio richiede la contabilità delle ripetizioni ed è la
-ragione per cui Wordle è ostico ai bambini. Il numero è anche l'unica informazione
-verificabile dopo il reveal.
+**Perché il feedback è insieme un numero e un colore.** "4 su 6" si legge a ogni età e con
+ogni scolarità, e non richiede la contabilità delle ripetizioni che rende Wordle ostico ai
+bambini. Le cifre azzeccate sono anche evidenziate una per una: colore più una barretta
+sotto la cifra, così l'informazione non dipende dal colore e non serve leggere nulla.
+
+Evidenziare le posizioni costa poco, ed è stato misurato: le cifre sono incatenate, quindi
+sbagliare un passo corrompe anche tutti quelli dopo, e sapere *quali* cifre sono giuste
+sposta il caso peggiore di un giocatore sistematico da 6 a 5 tentativi su 7. Non esiste il
+giallo (cifra presente ma fuori posto) perché in una sequenza incatenata non avrebbe
+significato.
 
 **Perché il tastierino ha tre tasti.** Il vincolo del gioco è l'interfaccia, non una regola
 scritta: nessun salto è digitabile, quindi non serve spiegare niente e non esiste nessun

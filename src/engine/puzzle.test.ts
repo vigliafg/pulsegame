@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DIGITS, RHYTHMS, dayNumber, hits, puzzleForDay, rhythmForDay } from './puzzle';
+import {
+  DIGITS,
+  RHYTHMS,
+  correctPositions,
+  dayNumber,
+  hits,
+  puzzleForDay,
+  rhythmForDay,
+} from './puzzle';
 import { walk } from './moves';
 
 describe('calendario', () => {
@@ -62,6 +70,14 @@ describe('il puzzle', () => {
     const wrongStart = [...puzzle.target];
     wrongStart[0] = (wrongStart[0] + 1) % 10;
     expect(hits(puzzle.target, wrongStart)).toBe(DIGITS - 1);
+  });
+
+  it('dice anche quali posizioni sono giuste, mai la prima', () => {
+    const marks = correctPositions([1, 2, 3, 4, 5, 6, 7], [9, 2, 9, 4, 9, 6, 9]);
+    expect(marks).toEqual([false, true, false, true, false, true, false]);
+    expect(marks.filter(Boolean)).toHaveLength(
+      hits([1, 2, 3, 4, 5, 6, 7], [9, 2, 9, 4, 9, 6, 9]),
+    );
   });
 
   it('conta le posizioni, non le cifre in generale', () => {

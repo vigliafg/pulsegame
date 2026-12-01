@@ -245,6 +245,27 @@ button {
   animation: breathe 2.6s ease-in-out infinite;
 }
 
+/* Cifra azzeccata: colore E forma, così non dipende dal colore.
+   La barretta in basso è il segnale ridondante. */
+
+.cell.is-hit {
+  color: #b9f8cf;
+  border-color: rgba(95, 227, 161, 0.55);
+  background: linear-gradient(180deg, rgba(95, 227, 161, 0.16), rgba(95, 227, 161, 0.07));
+}
+
+.cell.is-hit::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 52%;
+  height: 2px;
+  margin-left: -26%;
+  border-radius: 2px;
+  background: var(--green);
+}
+
 /* punteggio della riga: un numero, come tutto il resto del feedback */
 
 .hits {

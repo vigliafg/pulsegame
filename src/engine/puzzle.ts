@@ -85,6 +85,18 @@ export function puzzleFor(iso: string): Puzzle {
 }
 
 /**
+ * Quali cifre del tentativo coincidono col bersaglio, posizione per posizione.
+ * La prima cifra è data a tutti, quindi resta fuori dal conteggio.
+ */
+export function correctPositions(target: number[], guess: number[]): boolean[] {
+  const marks: boolean[] = [];
+  for (let i = 0; i < DIGITS; i += 1) {
+    marks.push(i > 0 && guess[i] === target[i]);
+  }
+  return marks;
+}
+
+/**
  * Quante cifre del tentativo coincidono col bersaglio.
  * Si contano solo le sei cifre scritte dal giocatore: la partenza è data
  * a tutti, non vale punto.

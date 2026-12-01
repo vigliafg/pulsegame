@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ATTEMPTS, DIGITS, STEPS } from '../engine/puzzle';
+import { ATTEMPTS, DIGITS, STEPS, correctPositions } from '../engine/puzzle';
 import type { Game } from '../engine/game';
 
 function Cell({
@@ -7,11 +7,13 @@ function Cell({
   index,
   pinned,
   next,
+  hit,
 }: {
   value?: number;
   index: number;
   pinned: boolean;
   next: boolean;
+  hit: boolean;
 }) {
   return (
     <span
@@ -20,6 +22,7 @@ function Cell({
         value === undefined ? 'is-empty' : 'is-filled',
         pinned ? 'is-pinned' : '',
         next ? 'is-next' : '',
+        hit ? 'is-hit' : '',
       ].join(' ')}
       style={{ '--i': index } as CSSProperties}
     >
@@ -49,6 +52,13 @@ export function Board({ game }: { game: Game }) {
         const attempt = game.attempts[index];
         const isCurrent = playing && index === game.attempts.length;
         const digits = attempt?.digits ?? (isCurrent ? game.draft : []);
+        const marks = attempt
+          ? correctPositions(game.puzzle.target, attempt.digits)
+          : [];
+        const where = marks
+          .map((mark, cell) => (mark ? cell : -1))
+          .filter((cell) => cell > 0)
+          .map((cell) => `${cell}ª`);
 
         return (
           <div
@@ -56,7 +66,11 @@ export function Board({ game }: { game: Game }) {
             className={`row${isCurrent ? ' is-current' : ''}${attempt ? ' is-done' : ''}`}
             style={{ '--row': index } as CSSProperties}
             aria-label={`Tentativo ${index + 1}${
-              attempt ? `, ${attempt.hits} cifre su ${STEPS}` : ''
+              attempt
+                ? `, ${attempt.hits} cifre su ${STEPS}${
+                    where.length ? `: giuste la ${where.join(', la ')}` : ''
+                  }`
+                : ''
             }`}
           >
             <div className="row__digits">
@@ -67,6 +81,7 @@ export function Board({ game }: { game: Game }) {
                   index={cell}
                   pinned={cell === 0 && digits.length > 0}
                   next={isCurrent && cell === digits.length}
+                  hit={marks[cell] === true}
                 />
               ))}
             </div>
