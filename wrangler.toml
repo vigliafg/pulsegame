@@ -2,7 +2,7 @@
 #   npx wrangler deploy
 # Cloudflare Pages non legge questo file: serve solo al deploy diretto
 # di Workers con asset statici. Vedi README.
-name = "ritmo"
+name = "pulse"
 compatibility_date = "2026-12-01"
 
 [assets]

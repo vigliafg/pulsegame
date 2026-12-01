@@ -57,7 +57,7 @@ export function Result({ game, stats, shareText, test = false, onNewGame, onClos
         </button>
 
         <p className={`sheet__kicker${won ? ' is-win' : ''}`}>
-          {won ? 'Ritmo trovato' : 'Ritmo non trovato'}
+          {won ? 'Trovato' : 'Non trovato'}
         </p>
         <h2 id="esito" className="sheet__title">
           {won

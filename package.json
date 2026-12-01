@@ -1,9 +1,9 @@
 {
-  "name": "ritmo",
+  "name": "pulsegame",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Ritmo — un puzzle numerico giornaliero: non indovini un numero, lo costruisci un passo alla volta.",
+  "description": "Pulse — un puzzle numerico giornaliero: non indovini un numero, lo costruisci un passo alla volta.",
   "engines": {
     "node": ">=20"
   },

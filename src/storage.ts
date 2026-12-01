@@ -9,8 +9,8 @@
 import type { Game } from './engine/game';
 import { ATTEMPTS } from './engine/puzzle';
 
-const GAME_KEY = (iso: string) => `ritmo:game:${iso}`;
-const RECORDS_KEY = 'ritmo:records';
+const GAME_KEY = (iso: string) => `pulse:game:${iso}`;
+const RECORDS_KEY = 'pulse:records';
 
 export type DayRecord = {
   /** Giorni dall'inizio del ciclo. */

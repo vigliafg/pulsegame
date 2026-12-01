@@ -26,7 +26,7 @@ import { HowTo } from './ui/HowTo';
 import { Result } from './ui/Result';
 import { clearGame, loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
 
-const SEEN_KEY = 'ritmo:seen';
+const SEEN_KEY = 'pulse:seen';
 
 function hasSeenRules(): boolean {
   try {
@@ -180,7 +180,7 @@ export default function App() {
   const shareText = useMemo(() => {
     const marks = game.attempts.map((entry) => entry.hits).join('·');
     const used = game.status === 'won' ? game.attempts.length : 'X';
-    return `Ritmo ${dateLabel} · ${used}/${ATTEMPTS}${marks ? ` · ${marks}` : ''}`;
+    return `Pulse ${dateLabel} · ${used}/${ATTEMPTS}${marks ? ` · ${marks}` : ''}`;
   }, [dateLabel, game]);
 
   const finished = game.status !== 'playing';
@@ -189,7 +189,7 @@ export default function App() {
     <div className="app">
       <header className="top">
         <div className="top__brand">
-          <h1>Ritmo</h1>
+          <h1>Pulse</h1>
           <p className="top__date">{dateLabel}</p>
           {stats.streak > 0 && (
             <p className="top__streak">

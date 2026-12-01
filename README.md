@@ -1,4 +1,6 @@
-# Ritmo
+# Pulse
+
+_Repository: [`pulsegame`](https://github.com/vigliafg/pulsegame)._
 
 Un puzzle numerico giornaliero. **Non indovini un numero: lo costruisci, un passo alla volta.**
 
@@ -103,8 +105,8 @@ d'ambiente, nessun database. Cloudflare Pages serve `dist/` e basta.
    ```bash
    git init -b main
    git add .
-   git commit -m "Ritmo: primo rilascio"
-   git remote add origin git@github.com:TUO-UTENTE/ritmo.git
+   git commit -m "Pulse: primo rilascio"
+   git remote add origin git@github.com:vigliafg/pulsegame.git
    git push -u origin main
    ```
 
@@ -131,7 +133,7 @@ npm run build
 npx wrangler deploy
 ```
 
-`wrangler.toml` pubblica `dist/` come asset statici su Workers, con il nome `ritmo`.
+`wrangler.toml` pubblica `dist/` come asset statici su Workers, con il nome `pulse`.
 Senza aver fatto login, `npx wrangler deploy --temporary` crea un account usa-e-getta e
 un link che scade dopo poche ore: comodo per far provare il gioco, non per durare.
 
