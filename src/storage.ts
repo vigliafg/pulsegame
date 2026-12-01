@@ -49,6 +49,15 @@ export function saveGame(iso: string, game: Game): void {
   write(GAME_KEY(iso), game);
 }
 
+/** Azzera la partita di oggi, lasciando intatto lo storico. */
+export function clearGame(iso: string): void {
+  try {
+    localStorage.removeItem(GAME_KEY(iso));
+  } catch {
+    // storage non disponibile: nulla da fare.
+  }
+}
+
 export function recordResult(game: Game): void {
   if (game.status === 'playing') return;
   const records = read<Records>(RECORDS_KEY) ?? {};

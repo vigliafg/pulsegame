@@ -49,6 +49,11 @@ npm run build      # produce dist/
 npm run preview    # anteprima del build
 ```
 
+## Ripartire da capo
+
+Aggiungi `?nuova` all'indirizzo (es. `http://localhost:4173/?nuova`) per azzerare la
+partita di oggi. Storico e statistiche restano intatti.
+
 ## Struttura
 
 ```

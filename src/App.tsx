@@ -15,14 +15,19 @@ import { Board } from './ui/Board';
 import { Dial } from './ui/Dial';
 import { Keypad } from './ui/Keypad';
 import { Result } from './ui/Result';
-import { loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
+import { clearGame, loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
 
 const STORAGE_HINT =
   'Nessun server, nessun account: il puzzle di oggi è già nella pagina e la partita resta sul tuo dispositivo.';
 
 export default function App() {
   const iso = useMemo(() => todayInRome(), []);
-  const [game, setGame] = useState<Game>(() => loadGame(iso) ?? newGame(puzzleFor(iso)));
+  const [game, setGame] = useState<Game>(() => {
+    // `?nuova` ricomincia la giornata: serve per provare, e per non restare
+    // bloccati su una partita finita.
+    if (window.location.search.includes('nuova')) clearGame(iso);
+    return loadGame(iso) ?? newGame(puzzleFor(iso));
+  });
   const [stats, setStats] = useState<Stats>(() => readStats(dayNumber(iso)));
   const [showResult, setShowResult] = useState(false);
   const previousStatus = useRef(game.status);
