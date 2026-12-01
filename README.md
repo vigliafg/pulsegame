@@ -113,12 +113,19 @@ ogni scolarità. In più ogni cifra riceve un segnale, come in Wordle:
 | Segnale | Significato |
 |---|---|
 | verde, barretta piena | la cifra è quella giusta, al posto giusto |
-| ambra, barretta tratteggiata | la cifra c'è, ma da un'altra parte |
+| ambra, barretta tratteggiata | la cifra c'è, ma da un'altra parte — più è lontana dal posto giusto, più l'ambra sbiadisce |
 | grigio, spenta | la cifra non compare nel numero |
 
 Il tratteggio e la barretta piena distinguono i due casi anche a chi non percepisce il
 colore. Le ripetizioni si contano una volta sola, come in Wordle: prima si assegnano i
 verdi, poi gli ambra consumano le copie rimaste.
+
+L'intensità dell'ambra misura la distanza: se il `9` del tentativo sta in seconda e nel
+numero il `9` è in quinta, l'ambra è più smorta che se fosse in terza. La distanza è quella
+dalla copia più vicina, e le copie si assegnano dalla coppia più vicina alla più lontana,
+così due cifre uguali nel tentativo non si contendono lo stesso posto. Lo sbiadire ha un
+pavimento: l'ambra più smorta resta ambra, e la barretta tratteggiata non sparisce mai,
+altrimenti "c'è ma lontano" diventerebbe indistinguibile da "non c'è".
 
 L'ambra sta al posto del rosso per un motivo: in ogni gioco il rosso significa *sbagliato*,
 e qui indica invece "quasi". Se preferisci comunque il rosso, si cambia una riga in

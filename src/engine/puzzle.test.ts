@@ -73,10 +73,12 @@ describe('il puzzle', () => {
     expect(hits(puzzle.target, wrongStart)).toBe(DIGITS - 1);
   });
 
+  const kinds = (marks: ReturnType<typeof markRow>) => marks.map((mark) => mark.kind);
+
   it('come Wordle: giusto al posto giusto, presente altrove, assente', () => {
     const target = [9, 0, 0, 9, 9, 9, 9];
     // uno al posto giusto, uno presente altrove, il resto assente
-    expect(markRow(target, [9, 0, 9, 2, 3, 4, 5])).toEqual([
+    expect(kinds(markRow(target, [9, 0, 9, 2, 3, 4, 5]))).toEqual([
       'miss',
       'hit',
       'near',
@@ -86,7 +88,7 @@ describe('il puzzle', () => {
       'miss',
     ]);
     // tre di fila giusti in coda, e uno 0 che c'è ma è un'altra posizione
-    expect(markRow(target, [9, 1, 1, 9, 9, 9, 0])).toEqual([
+    expect(kinds(markRow(target, [9, 1, 1, 9, 9, 9, 0]))).toEqual([
       'miss',
       'miss',
       'miss',
@@ -97,10 +99,32 @@ describe('il puzzle', () => {
     ]);
   });
 
+  it('dice anche quanto è lontano il posto giusto', () => {
+    const target = [9, 0, 0, 9, 9, 9, 9];
+    const marks = markRow(target, [9, 0, 9, 2, 3, 4, 5]);
+    const near = marks[2];
+    // Il 9 del tentativo sta in posizione 3, il 9 più vicino del bersaglio in 4.
+    expect(near).toEqual({ kind: 'near', distance: 1 });
+
+    // Copia lontana: il 9 è in 1, il bersaglio ne ha uno solo in 6.
+    const far = markRow([9, 1, 2, 3, 4, 5, 9], [9, 9, 2, 3, 4, 5, 6]);
+    expect(far[1]).toEqual({ kind: 'near', distance: 5 });
+  });
+
+  it('le distanze non si contendono la stessa copia', () => {
+    // Bersaglio con un solo 7 (posizione 4); nel tentativo ce ne sono due,
+    // uno a distanza 3 e uno a distanza 2: vince il più vicino.
+    const target = [9, 1, 2, 3, 7, 5, 6];
+    const marks = markRow(target, [9, 7, 8, 8, 8, 8, 7]);
+    expect(marks[6]).toEqual({ kind: 'near', distance: 2 });
+    expect(marks[1].kind).toBe('miss');
+    expect(marks.filter((mark) => mark.kind === 'near')).toHaveLength(1);
+  });
+
   it('non regala un “altrove” per ogni copia: le ripetizioni si contano', () => {
     const target = [9, 1, 1, 1, 2, 3, 4];
     // Tre 1 nel bersaglio, quattro nel tentativo: tre "giusti", il quarto è assente.
-    expect(markRow(target, [9, 1, 1, 1, 1, 1, 1])).toEqual([
+    expect(kinds(markRow(target, [9, 1, 1, 1, 1, 1, 1]))).toEqual([
       'miss',
       'hit',
       'hit',
@@ -113,13 +137,13 @@ describe('il puzzle', () => {
 
   it('la partenza non viene mai colorata', () => {
     const target = [4, 5, 6, 7, 8, 9, 0];
-    expect(markRow(target, [4, 5, 6, 7, 8, 9, 0])[0]).toBe('miss');
+    expect(markRow(target, [4, 5, 6, 7, 8, 9, 0])[0].kind).toBe('miss');
   });
 
   it('il punteggio del commento coincide con le cifre verdi', () => {
     const target = [9, 0, 0, 9, 9, 9, 9];
     const guess = [9, 1, 0, 1, 0, 1, 1];
-    expect(markRow(target, guess).filter((mark) => mark === 'hit')).toHaveLength(
+    expect(markRow(target, guess).filter((mark) => mark.kind === 'hit')).toHaveLength(
       hits(target, guess),
     );
   });

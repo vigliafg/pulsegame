@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ATTEMPTS, DIGITS, STEPS, markRow } from '../engine/puzzle';
+import { ATTEMPTS, DIGITS, STEPS, markRow, type CellMark } from '../engine/puzzle';
 import type { Game } from '../engine/game';
 
 /** Paroline che compaiono sulla cifra azzeccata. Corte apposta: stanno in una casella. */
@@ -19,11 +19,14 @@ function Cell({
   index: number;
   pinned: boolean;
   next: boolean;
-  mark?: 'hit' | 'near' | 'miss';
+  mark?: CellMark;
   quip?: string;
   quipBelow?: boolean;
   quipLane: number;
 }) {
+  // 0 = copia più vicina, 1 = più lontana dentro la riga.
+  const fade = mark?.kind === 'near' ? (mark.distance - 1) / 4 : 0;
+
   return (
     <span
       className={[
@@ -31,10 +34,9 @@ function Cell({
         value === undefined ? 'is-empty' : 'is-filled',
         pinned ? 'is-pinned' : '',
         next ? 'is-next' : '',
-        mark && mark !== 'miss' ? `is-${mark}` : '',
-        mark === 'miss' ? 'is-miss' : '',
+        mark ? `is-${mark.kind}` : '',
       ].join(' ')}
-      style={{ '--i': index } as CSSProperties}
+      style={{ '--i': index, '--d': fade } as CSSProperties}
     >
       {value === undefined ? '' : value}
       {quip && (
@@ -71,15 +73,21 @@ export function Board({ game, celebrate = null }: { game: Game; celebrate?: numb
         const attempt = game.attempts[index];
         const isCurrent = playing && index === game.attempts.length;
         const digits = attempt?.digits ?? (isCurrent ? game.draft : []);
-        const marks = attempt ? markRow(game.puzzle.target, attempt.digits) : [];
+        const marks: CellMark[] = attempt
+          ? markRow(game.puzzle.target, attempt.digits)
+          : [];
         const party = celebrate === index;
-        const listOf = (kind: 'hit' | 'near') =>
+
+        const positions = (kind: 'hit' | 'near') =>
           marks
-            .map((mark, cell) => (mark === kind ? cell : -1))
-            .filter((cell) => cell > 0)
-            .map((cell) => `${cell}ª`);
-        const where = listOf('hit');
-        const elsewhere = listOf('near');
+            .map((mark, cell) => (mark.kind === kind ? cell : -1))
+            .filter((cell) => cell > 0);
+
+        const where = positions('hit');
+        const elsewhere = positions('near').map((cell) => {
+          const mark = marks[cell];
+          return mark.kind === 'near' ? `${cell}ª a ${mark.distance}` : `${cell}ª`;
+        });
 
         return (
           <div
@@ -106,7 +114,7 @@ export function Board({ game, celebrate = null }: { game: Game; celebrate?: numb
                   next={isCurrent && cell === digits.length}
                   mark={marks[cell]}
                   quip={
-                    party && marks[cell] === 'hit' && attempt
+                    party && marks[cell]?.kind === 'hit' && attempt
                       ? QUIPS[(cell + attempt.hits) % QUIPS.length]
                       : undefined
                   }

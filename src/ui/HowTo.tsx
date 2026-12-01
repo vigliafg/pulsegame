@@ -79,6 +79,7 @@ export function HowTo({ start, onClose }: { start: number; onClose: () => void }
                   </span>
                 ))}
               </div>
+              <p className="step__note">Dal 9, «+1» porta allo 0: le cifre sono un giro chiuso.</p>
             </div>
           </li>
 
@@ -107,20 +108,18 @@ export function HowTo({ start, onClose }: { start: number; onClose: () => void }
                   <i className="legend__chip is-hit">5</i> al posto giusto
                 </span>
                 <span className="legend__item">
-                  <i className="legend__chip is-near">5</i> c'è, ma altrove
+                  <i className="legend__chip is-near">5</i> c'è, altrove
                 </span>
                 <span className="legend__item">
-                  <i className="legend__chip is-miss">5</i> non c'è
+                  <i className="legend__chip is-far">5</i> c'è, lontano
+                </span>
+                <span className="legend__item">
+                  <i className="legend__chip is-miss">5</i> assente
                 </span>
               </div>
             </div>
           </li>
         </ol>
-
-        <p className="sheet__note">
-          Dal 9 il passo «+1» porta allo 0: le cifre sono un giro chiuso. Sette tentativi, e le
-          cifre giuste si vedono una per una.
-        </p>
 
         <div className="sheet__actions">
           <button type="button" className="primary" onClick={onClose}>

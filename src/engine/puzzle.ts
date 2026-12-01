@@ -91,41 +91,64 @@ export function puzzleFor(iso: string): Puzzle {
  *   near → la cifra esiste nel bersaglio, ma da un'altra parte
  *   miss → la cifra non compare
  *
+ * Per i "near" si calcola anche la distanza dalla copia più vicina: il
+ * gioco la usa per sbiadire il colore man mano che il posto giusto è
+ * lontano. La distanza è in posizioni, da 1 a 5.
+ *
  * Le ripetizioni si contano una volta sola: prima si assegnano i "hit", poi
- * i "near" consumano le copie rimaste. Altrimenti tre 1 nel tentativo
- * risulterebbero tutti "near" contro un solo 1 nel bersaglio.
+ * i "near" si disputano le copie rimaste, partendo dalla coppia più vicina.
+ * Altrimenti tre 1 nel tentativo risulterebbero tutti "near" contro un solo
+ * 1 nel bersaglio.
  *
  * La prima cifra è data a tutti, quindi resta fuori dal conteggio.
  */
-export type Mark = 'hit' | 'near' | 'miss';
+export type CellMark =
+  | { kind: 'hit' }
+  | { kind: 'near'; distance: number }
+  | { kind: 'miss' };
 
-export function markRow(target: number[], guess: number[]): Mark[] {
-  const marks: Mark[] = new Array(DIGITS).fill('miss');
-  const leftovers = new Map<number, number>();
+export function markRow(target: number[], guess: number[]): CellMark[] {
+  const marks: CellMark[] = new Array(DIGITS).fill({ kind: 'miss' });
+  const marksCopy = marks.slice();
+  const leftovers: { digit: number; position: number }[] = [];
 
   for (let i = 1; i < DIGITS; i += 1) {
     if (guess[i] === target[i]) {
-      marks[i] = 'hit';
+      marksCopy[i] = { kind: 'hit' };
     } else {
-      leftovers.set(target[i], (leftovers.get(target[i]) ?? 0) + 1);
+      leftovers.push({ digit: target[i], position: i });
     }
   }
 
+  // Tutte le coppie possibili, dalla più vicina alla più lontana.
+  const pairs: { guess: number; index: number; distance: number }[] = [];
   for (let i = 1; i < DIGITS; i += 1) {
-    if (marks[i] === 'hit') continue;
-    const available = leftovers.get(guess[i]) ?? 0;
-    if (available > 0) {
-      marks[i] = 'near';
-      leftovers.set(guess[i], available - 1);
-    }
+    if (marksCopy[i].kind === 'hit') continue;
+    leftovers.forEach((left, index) => {
+      if (left.digit === guess[i]) {
+        pairs.push({ guess: i, index, distance: Math.abs(left.position - i) });
+      }
+    });
+  }
+  pairs.sort((a, b) => a.distance - b.distance);
+
+  const usedGuess = new Set<number>();
+  const usedLeftover = new Set<number>();
+  for (const pair of pairs) {
+    if (usedGuess.has(pair.guess) || usedLeftover.has(pair.index)) continue;
+    usedGuess.add(pair.guess);
+    usedLeftover.add(pair.index);
+    marksCopy[pair.guess] = { kind: 'near', distance: pair.distance };
   }
 
-  return marks;
+  // La partenza non si colora: è data a tutti.
+  marksCopy[0] = { kind: 'miss' };
+  return marksCopy;
 }
 
 /** Quali cifre del tentativo coincidono col bersaglio, posizione per posizione. */
 export function correctPositions(target: number[], guess: number[]): boolean[] {
-  return markRow(target, guess).map((mark) => mark === 'hit');
+  return markRow(target, guess).map((mark) => mark.kind === 'hit');
 }
 
 /**
