@@ -107,10 +107,22 @@ quella della pagina.
 
 ## Scelte di progetto
 
-**Perché il feedback è insieme un numero e un colore.** "4 su 6" si legge a ogni età e con
-ogni scolarità, e non richiede la contabilità delle ripetizioni che rende Wordle ostico ai
-bambini. Le cifre azzeccate sono anche evidenziate una per una: colore più una barretta
-sotto la cifra, così l'informazione non dipende dal colore e non serve leggere nulla.
+**Perché il feedback è insieme un numero e tre colori.** "4 su 6" si legge a ogni età e con
+ogni scolarità. In più ogni cifra riceve un segnale, come in Wordle:
+
+| Segnale | Significato |
+|---|---|
+| verde, barretta piena | la cifra è quella giusta, al posto giusto |
+| ambra, barretta tratteggiata | la cifra c'è, ma da un'altra parte |
+| grigio, spenta | la cifra non compare nel numero |
+
+Il tratteggio e la barretta piena distinguono i due casi anche a chi non percepisce il
+colore. Le ripetizioni si contano una volta sola, come in Wordle: prima si assegnano i
+verdi, poi gli ambra consumano le copie rimaste.
+
+L'ambra sta al posto del rosso per un motivo: in ogni gioco il rosso significa *sbagliato*,
+e qui indica invece "quasi". Se preferisci comunque il rosso, si cambia una riga in
+`styles.css` (`--near` e `--near-ink`).
 
 Evidenziare le posizioni costa poco, ed è stato misurato: le cifre sono incatenate, quindi
 sbagliare un passo corrompe anche tutti quelli dopo, e sapere *quali* cifre sono giuste

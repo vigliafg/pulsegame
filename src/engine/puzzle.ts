@@ -85,15 +85,47 @@ export function puzzleFor(iso: string): Puzzle {
 }
 
 /**
- * Quali cifre del tentativo coincidono col bersaglio, posizione per posizione.
+ * Come in Wordle, ma su cifre: ogni posizione riceve un segnale.
+ *
+ *   hit  → la cifra è quella giusta, al posto giusto
+ *   near → la cifra esiste nel bersaglio, ma da un'altra parte
+ *   miss → la cifra non compare
+ *
+ * Le ripetizioni si contano una volta sola: prima si assegnano i "hit", poi
+ * i "near" consumano le copie rimaste. Altrimenti tre 1 nel tentativo
+ * risulterebbero tutti "near" contro un solo 1 nel bersaglio.
+ *
  * La prima cifra è data a tutti, quindi resta fuori dal conteggio.
  */
-export function correctPositions(target: number[], guess: number[]): boolean[] {
-  const marks: boolean[] = [];
-  for (let i = 0; i < DIGITS; i += 1) {
-    marks.push(i > 0 && guess[i] === target[i]);
+export type Mark = 'hit' | 'near' | 'miss';
+
+export function markRow(target: number[], guess: number[]): Mark[] {
+  const marks: Mark[] = new Array(DIGITS).fill('miss');
+  const leftovers = new Map<number, number>();
+
+  for (let i = 1; i < DIGITS; i += 1) {
+    if (guess[i] === target[i]) {
+      marks[i] = 'hit';
+    } else {
+      leftovers.set(target[i], (leftovers.get(target[i]) ?? 0) + 1);
+    }
   }
+
+  for (let i = 1; i < DIGITS; i += 1) {
+    if (marks[i] === 'hit') continue;
+    const available = leftovers.get(guess[i]) ?? 0;
+    if (available > 0) {
+      marks[i] = 'near';
+      leftovers.set(guess[i], available - 1);
+    }
+  }
+
   return marks;
+}
+
+/** Quali cifre del tentativo coincidono col bersaglio, posizione per posizione. */
+export function correctPositions(target: number[], guess: number[]): boolean[] {
+  return markRow(target, guess).map((mark) => mark === 'hit');
 }
 
 /**

@@ -102,7 +102,17 @@ export function HowTo({ start, onClose }: { start: number; onClose: () => void }
                 ))}
                 <span className="demo-hits">3 su 6</span>
               </div>
-              <p className="step__note">Le cifre giuste si accendono in verde, una per una.</p>
+              <div className="legend">
+                <span className="legend__item">
+                  <i className="legend__chip is-hit">5</i> al posto giusto
+                </span>
+                <span className="legend__item">
+                  <i className="legend__chip is-near">5</i> c'è, ma altrove
+                </span>
+                <span className="legend__item">
+                  <i className="legend__chip is-miss">5</i> non c'è
+                </span>
+              </div>
             </div>
           </li>
         </ol>

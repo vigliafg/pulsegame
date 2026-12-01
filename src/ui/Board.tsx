@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ATTEMPTS, DIGITS, STEPS, correctPositions } from '../engine/puzzle';
+import { ATTEMPTS, DIGITS, STEPS, markRow } from '../engine/puzzle';
 import type { Game } from '../engine/game';
 
 /** Paroline che compaiono sulla cifra azzeccata. Corte apposta: stanno in una casella. */
@@ -10,7 +10,7 @@ function Cell({
   index,
   pinned,
   next,
-  hit,
+  mark,
   quip,
   quipBelow,
   quipLane,
@@ -19,7 +19,7 @@ function Cell({
   index: number;
   pinned: boolean;
   next: boolean;
-  hit: boolean;
+  mark?: 'hit' | 'near' | 'miss';
   quip?: string;
   quipBelow?: boolean;
   quipLane: number;
@@ -31,7 +31,8 @@ function Cell({
         value === undefined ? 'is-empty' : 'is-filled',
         pinned ? 'is-pinned' : '',
         next ? 'is-next' : '',
-        hit ? 'is-hit' : '',
+        mark && mark !== 'miss' ? `is-${mark}` : '',
+        mark === 'miss' ? 'is-miss' : '',
       ].join(' ')}
       style={{ '--i': index } as CSSProperties}
     >
@@ -70,12 +71,15 @@ export function Board({ game, celebrate = null }: { game: Game; celebrate?: numb
         const attempt = game.attempts[index];
         const isCurrent = playing && index === game.attempts.length;
         const digits = attempt?.digits ?? (isCurrent ? game.draft : []);
-        const marks = attempt ? correctPositions(game.puzzle.target, attempt.digits) : [];
+        const marks = attempt ? markRow(game.puzzle.target, attempt.digits) : [];
         const party = celebrate === index;
-        const where = marks
-          .map((mark, cell) => (mark ? cell : -1))
-          .filter((cell) => cell > 0)
-          .map((cell) => `${cell}ª`);
+        const listOf = (kind: 'hit' | 'near') =>
+          marks
+            .map((mark, cell) => (mark === kind ? cell : -1))
+            .filter((cell) => cell > 0)
+            .map((cell) => `${cell}ª`);
+        const where = listOf('hit');
+        const elsewhere = listOf('near');
 
         return (
           <div
@@ -88,7 +92,7 @@ export function Board({ game, celebrate = null }: { game: Game; celebrate?: numb
               attempt
                 ? `, ${attempt.hits} cifre su ${STEPS}${
                     where.length ? `: giuste la ${where.join(', la ')}` : ''
-                  }`
+                  }${elsewhere.length ? `; presenti altrove la ${elsewhere.join(', la ')}` : ''}`
                 : ''
             }`}
           >
@@ -100,9 +104,9 @@ export function Board({ game, celebrate = null }: { game: Game; celebrate?: numb
                   index={cell}
                   pinned={cell === 0 && digits.length > 0}
                   next={isCurrent && cell === digits.length}
-                  hit={marks[cell] === true}
+                  mark={marks[cell]}
                   quip={
-                    party && marks[cell] && attempt
+                    party && marks[cell] === 'hit' && attempt
                       ? QUIPS[(cell + attempt.hits) % QUIPS.length]
                       : undefined
                   }

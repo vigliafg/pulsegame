@@ -5,6 +5,7 @@ import {
   correctPositions,
   dayNumber,
   hits,
+  markRow,
   puzzleForDay,
   rhythmForDay,
 } from './puzzle';
@@ -70,6 +71,57 @@ describe('il puzzle', () => {
     const wrongStart = [...puzzle.target];
     wrongStart[0] = (wrongStart[0] + 1) % 10;
     expect(hits(puzzle.target, wrongStart)).toBe(DIGITS - 1);
+  });
+
+  it('come Wordle: giusto al posto giusto, presente altrove, assente', () => {
+    const target = [9, 0, 0, 9, 9, 9, 9];
+    // uno al posto giusto, uno presente altrove, il resto assente
+    expect(markRow(target, [9, 0, 9, 2, 3, 4, 5])).toEqual([
+      'miss',
+      'hit',
+      'near',
+      'miss',
+      'miss',
+      'miss',
+      'miss',
+    ]);
+    // tre di fila giusti in coda, e uno 0 che c'è ma è un'altra posizione
+    expect(markRow(target, [9, 1, 1, 9, 9, 9, 0])).toEqual([
+      'miss',
+      'miss',
+      'miss',
+      'hit',
+      'hit',
+      'hit',
+      'near',
+    ]);
+  });
+
+  it('non regala un “altrove” per ogni copia: le ripetizioni si contano', () => {
+    const target = [9, 1, 1, 1, 2, 3, 4];
+    // Tre 1 nel bersaglio, quattro nel tentativo: tre "giusti", il quarto è assente.
+    expect(markRow(target, [9, 1, 1, 1, 1, 1, 1])).toEqual([
+      'miss',
+      'hit',
+      'hit',
+      'hit',
+      'miss',
+      'miss',
+      'miss',
+    ]);
+  });
+
+  it('la partenza non viene mai colorata', () => {
+    const target = [4, 5, 6, 7, 8, 9, 0];
+    expect(markRow(target, [4, 5, 6, 7, 8, 9, 0])[0]).toBe('miss');
+  });
+
+  it('il punteggio del commento coincide con le cifre verdi', () => {
+    const target = [9, 0, 0, 9, 9, 9, 9];
+    const guess = [9, 1, 0, 1, 0, 1, 1];
+    expect(markRow(target, guess).filter((mark) => mark === 'hit')).toHaveLength(
+      hits(target, guess),
+    );
   });
 
   it('dice anche quali posizioni sono giuste, mai la prima', () => {
