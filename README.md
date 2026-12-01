@@ -1,0 +1,142 @@
+# Ritmo
+
+Un puzzle numerico giornaliero. **Non indovini un numero: lo costruisci, un passo alla volta.**
+
+Ogni giorno una cifra di partenza e un ritmo nascosto di sei passi. Le cifre sono sette:
+la prima è data, le altre sei seguono il ritmo. Dopo ogni tentativo il gioco dice solo
+quante cifre hai azzeccato.
+
+## Regole
+
+- Si parte da una cifra mostrata dal gioco (es. `9`).
+- Ogni cifra successiva può essere **una in meno**, **la stessa**, **una in più**.
+- Le cifre sono un anello: dal `9` il passo "uno in più" porta allo `0`.
+- Dopo ogni tentativo: **"3 su 6"**, cioè quante delle sei cifre scritte coincidono.
+- Si vince a **6 su 6** entro **7 tentativi**.
+
+Il tastierino ha tre tasti soli. Non si può digitare un salto, non si può inviare una riga
+incompleta, non esiste nessuno stato d'errore.
+
+## Numeri del gioco
+
+| | |
+|---|---|
+| Passi nascosti | 6 |
+| Cifre da scrivere | 7 |
+| Ritmi possibili | 3⁶ = **729** |
+| Giorni senza ripetizioni | **729** (circa 2 anni) |
+| Tentativi | 7 |
+| Sonde minime teoriche | ~4 |
+
+Il ritmo del giorno non è un sorteggio: è una **permutazione**
+
+```
+indice = (giorno × 311) mod 729
+```
+
+letto in base 3 come sei passi. Ogni ritmo compare esattamente una volta per ciclo, poi
+il ciclo riparte nello stesso ordine. Un sorteggio casuale avrebbe prodotto la prima
+ripetizione dopo poche settimane.
+
+## Comandi
+
+```bash
+npm install
+npm run dev        # sviluppo
+npm run test       # test del motore
+npm run typecheck  # TypeScript
+npm run build      # produce dist/
+npm run preview    # anteprima del build
+```
+
+## Struttura
+
+```
+src/
+├─ engine/
+│  ├─ moves.ts        le tre mosse, l'anello 0-9
+│  ├─ puzzle.ts       giorno → ritmo → bersaglio, punteggio
+│  ├─ game.ts         stato della partita come funzioni pure
+│  ├─ comments.ts     i commenti dopo ogni tentativo
+│  └─ *.test.ts       test
+├─ ui/                Dial, Board, Keypad, Result
+├─ storage.ts         salvataggio locale e statistiche
+├─ App.tsx
+└─ styles.css
+```
+
+Il motore non conosce il DOM: `submit(game)` restituisce una nuova partita e nient'altro.
+È il motivo per cui i test girano in millisecondi senza browser.
+
+## Pubblicazione su Cloudflare Pages (collegamento manuale al repository)
+
+Il sito è **completamente statico**: nessun server, nessuna funzione, nessuna variabile
+d'ambiente, nessun database. Cloudflare Pages serve `dist/` e basta.
+
+1. Crea il repository su GitHub e carica questo progetto.
+
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Ritmo: primo rilascio"
+   git remote add origin git@github.com:TUO-UTENTE/ritmo.git
+   git push -u origin main
+   ```
+
+2. Nella dashboard Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
+3. Scegli il repository e compila:
+
+   | Campo | Valore |
+   |---|---|
+   | Framework preset | Vite |
+   | Build command | `npm run build` |
+   | Build output directory | `dist` |
+   | Node version | 22 (da `.nvmrc`) |
+
+4. **Save and Deploy**. Il gioco è online su `https://<progetto>.pages.dev`.
+
+Ogni `git push` su `main` ripubblica da solo. Il piano gratuito è più che sufficiente:
+non ci sono chiamate di rete a runtime, quindi nessuna richiesta a Cloudflare oltre a
+quella della pagina.
+
+## Scelte di progetto
+
+**Perché il feedback è un numero e non colori.** Un conteggio da 0 a 6 si legge a ogni età
+e con ogni scolarità; verde/giallo/grigio richiede la contabilità delle ripetizioni ed è la
+ragione per cui Wordle è ostico ai bambini. Il numero è anche l'unica informazione
+verificabile dopo il reveal.
+
+**Perché il tastierino ha tre tasti.** Il vincolo del gioco è l'interfaccia, non una regola
+scritta: nessun salto è digitabile, quindi non serve spiegare niente e non esiste nessun
+errore da correggere. Dal `9` il tasto "uno in più" è lo `0`, e si impara premendo.
+
+**Perché la cifra di partenza è fissa.** Con la partenza libera, `1 2 3 3 2` e `5 6 7 7 6`
+sono la stessa ipotesi e danno lo stesso punteggio: chi gioca crede di aver sbagliato
+quando ha ragione. La partenza fissa rende ogni riga un'ipotesi diversa.
+
+**Perché niente catalogo.** Un elenco fisso di ritmi rende il gioco accessibile ma finito:
+con venti ritmi, dopo venti giorni si gioca a memoria. Lo spazio aperto di 729 ritmi è
+comprensibile senza essere enumerabile, come le parole di Wordle.
+
+**Perché 729 e non 81.** Il canale di feedback cresce con la lunghezza: con sette cifre il
+conteggio va da 0 a 6, cioè sette esiti invece di cinque. Allungare la sequenza allarga lo
+spazio dei puzzle senza far esplodere i tentativi necessari, che restano intorno a quattro.
+
+## Accessibilità
+
+- Nessuna informazione affidata al solo colore.
+- Tastiera fisica: cifre, `Backspace` per cancellare, `Invio` per inviare.
+- Etichette per screen reader su tasti, righe e punteggi; il commento è in `aria-live`.
+- Contrasto alto, bersagli tattili ampi, `prefers-reduced-motion` rispettato.
+- La partita resta sul dispositivo: nessun account, nessun tracciamento, nessuna rete.
+
+## Cosa non è verificato
+
+Il gioco è progettato per essere giocabile **dagli 8 anni senza aiuto** e a qualsiasi
+scolarità, ma non è stato testato con persone reali. Le tre prove che chiuderebbero la
+questione:
+
+1. un bambino di 8-9 anni completa un tentativo senza spiegazioni;
+2. un adulto con scolarità bassa capisce da solo che dal 9 si passa allo 0;
+3. cinque bambini di 6-8 anni: almeno quattro completano un tentativo (sotto questa soglia
+   la fascia "6-8" non va dichiarata).
