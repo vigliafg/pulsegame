@@ -117,6 +117,15 @@ sposta il caso peggiore di un giocatore sistematico da 6 a 5 tentativi su 7. Non
 giallo (cifra presente ma fuori posto) perché in una sequenza incatenata non avrebbe
 significato.
 
+**Perché le cifre azzeccate commentano.** Dopo ogni invio, ogni cifra indovinata fa
+comparire una parolina che si spegne da sola ("ok", "bene", "già"): è un battito, non un
+pannello, e il riscontro resta leggibile anche senza guardarlo. Su due corsie alternate,
+perché le paroline sono più larghe delle caselle e altrimenti si sovrappongono.
+
+**Perché la regola sta sullo schermo.** "Parti da 9 · ogni cifra −1 = +1 · sei passi" è
+scritto sotto la testata, e il punto di domanda apre la spiegazione illustrata con un
+esempio: la prima volta da sola, poi solo se la si chiede.
+
 **Perché il tastierino ha tre tasti.** Il vincolo del gioco è l'interfaccia, non una regola
 scritta: nessun salto è digitabile, quindi non serve spiegare niente e non esiste nessun
 errore da correggere. Dal `9` il tasto "uno in più" è lo `0`, e si impara premendo.

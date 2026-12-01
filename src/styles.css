@@ -57,7 +57,8 @@ button {
   padding: max(10px, env(safe-area-inset-top)) 16px
     max(12px, calc(10px + env(safe-area-inset-bottom)));
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  /* testata · regola in una riga · tabellone · comandi */
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 6px;
 }
 
@@ -96,6 +97,50 @@ button {
   font-size: 11px;
   letter-spacing: 0.04em;
   color: var(--amber);
+}
+
+.top__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.help {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.help:hover {
+  color: var(--text);
+  border-color: #3a4558;
+}
+
+/* la regola in una riga, sempre in vista */
+
+.ruleline {
+  margin: 0;
+  padding: 2px 0 2px;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.ruleline b {
+  color: var(--amber);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- quadrante ---------- */
@@ -239,6 +284,10 @@ button {
   background: rgba(245, 180, 82, 0.6);
 }
 
+.row.is-current .cell.is-empty {
+  border-color: #263043;
+}
+
 .row.is-current .cell.is-next {
   border-style: dashed;
   border-color: rgba(245, 180, 82, 0.5);
@@ -264,6 +313,44 @@ button {
   margin-left: -26%;
   border-radius: 2px;
   background: var(--green);
+}
+
+.quip {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  z-index: 5;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--green);
+  pointer-events: none;
+  animation: quipPop 1.7s var(--finger) both;
+  animation-delay: calc(var(--d) * 95ms);
+}
+
+/* Due corsie alternate: le paroline non si pestano i piedi. */
+.quip.is-lane1 {
+  bottom: calc(100% + 17px);
+}
+
+.quip.is-below {
+  bottom: auto;
+  top: calc(100% + 3px);
+}
+
+.quip.is-below.is-lane1 {
+  top: calc(100% + 17px);
+}
+
+/* la riga che festeggia sta sopra le altre, altrimenti i commenti finiscono sotto */
+
+.row.is-party {
+  position: relative;
+  z-index: 2;
 }
 
 /* punteggio della riga: un numero, come tutto il resto del feedback */
@@ -486,6 +573,112 @@ button {
 
 .sheet::-webkit-scrollbar {
   display: none;
+}
+
+.sheet--howto {
+  max-width: 420px;
+}
+
+.steps {
+  list-style: none;
+  margin: 14px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.step__num {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 180, 82, 0.4);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.step__title {
+  margin: 0 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.step__demo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step__note {
+  margin: 7px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.demo-cell {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #0d1117;
+  font-size: 15px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-cell.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.demo-cell.is-pinned {
+  color: var(--amber);
+  border-color: rgba(245, 180, 82, 0.42);
+}
+
+.demo-move {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.demo-move__hint {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.demo-cell.is-hit {
+  color: #b9f8cf;
+  border-color: rgba(95, 227, 161, 0.55);
+  background: linear-gradient(180deg, rgba(95, 227, 161, 0.16), rgba(95, 227, 161, 0.07));
+  animation: pop 0.34s var(--finger) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.demo-hits {
+  margin-left: 4px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 180, 82, 0.4);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 10.5px;
+  font-weight: 650;
 }
 
 .sheet__close {
@@ -738,6 +931,25 @@ button {
   }
   to {
     transform: scaleY(1);
+  }
+}
+
+@keyframes quipPop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 5px) scale(0.7);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(-50%, -2px) scale(1.06);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -5px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -11px) scale(0.94);
   }
 }
 

@@ -2,18 +2,27 @@ import type { CSSProperties } from 'react';
 import { ATTEMPTS, DIGITS, STEPS, correctPositions } from '../engine/puzzle';
 import type { Game } from '../engine/game';
 
+/** Paroline che compaiono sulla cifra azzeccata. Corte apposta: stanno in una casella. */
+const QUIPS = ['ok', 'sì', 'bene', 'tuo', 'già', 'ecco'];
+
 function Cell({
   value,
   index,
   pinned,
   next,
   hit,
+  quip,
+  quipBelow,
+  quipLane,
 }: {
   value?: number;
   index: number;
   pinned: boolean;
   next: boolean;
   hit: boolean;
+  quip?: string;
+  quipBelow?: boolean;
+  quipLane: number;
 }) {
   return (
     <span
@@ -27,6 +36,15 @@ function Cell({
       style={{ '--i': index } as CSSProperties}
     >
       {value === undefined ? '' : value}
+      {quip && (
+        <em
+          className={`quip${quipBelow ? ' is-below' : ''}${quipLane ? ' is-lane1' : ''}`}
+          style={{ '--d': index } as CSSProperties}
+          aria-hidden="true"
+        >
+          {quip}
+        </em>
+      )}
     </span>
   );
 }
@@ -43,7 +61,7 @@ function Hits({ value }: { value: number }) {
   );
 }
 
-export function Board({ game }: { game: Game }) {
+export function Board({ game, celebrate = null }: { game: Game; celebrate?: number | null }) {
   const playing = game.status === 'playing';
 
   return (
@@ -52,9 +70,8 @@ export function Board({ game }: { game: Game }) {
         const attempt = game.attempts[index];
         const isCurrent = playing && index === game.attempts.length;
         const digits = attempt?.digits ?? (isCurrent ? game.draft : []);
-        const marks = attempt
-          ? correctPositions(game.puzzle.target, attempt.digits)
-          : [];
+        const marks = attempt ? correctPositions(game.puzzle.target, attempt.digits) : [];
+        const party = celebrate === index;
         const where = marks
           .map((mark, cell) => (mark ? cell : -1))
           .filter((cell) => cell > 0)
@@ -63,7 +80,9 @@ export function Board({ game }: { game: Game }) {
         return (
           <div
             key={index}
-            className={`row${isCurrent ? ' is-current' : ''}${attempt ? ' is-done' : ''}`}
+            className={`row${isCurrent ? ' is-current' : ''}${attempt ? ' is-done' : ''}${
+              party ? ' is-party' : ''
+            }`}
             style={{ '--row': index } as CSSProperties}
             aria-label={`Tentativo ${index + 1}${
               attempt
@@ -82,6 +101,13 @@ export function Board({ game }: { game: Game }) {
                   pinned={cell === 0 && digits.length > 0}
                   next={isCurrent && cell === digits.length}
                   hit={marks[cell] === true}
+                  quip={
+                    party && marks[cell] && attempt
+                      ? QUIPS[(cell + attempt.hits) % QUIPS.length]
+                      : undefined
+                  }
+                  quipBelow={index === 0}
+                  quipLane={cell % 2}
                 />
               ))}
             </div>

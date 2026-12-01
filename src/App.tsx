@@ -13,12 +13,28 @@ import {
 import { OPENING, commentFor, readyComment } from './engine/comments';
 import { Board } from './ui/Board';
 import { Dial } from './ui/Dial';
+import { HowTo } from './ui/HowTo';
 import { Keypad } from './ui/Keypad';
 import { Result } from './ui/Result';
 import { clearGame, loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
 
-const STORAGE_HINT =
-  'Nessun server, nessun account: il puzzle di oggi è già nella pagina e la partita resta sul tuo dispositivo.';
+const SEEN_KEY = 'ritmo:seen';
+
+function hasSeenRules(): boolean {
+  try {
+    return localStorage.getItem(SEEN_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markRulesSeen(): void {
+  try {
+    localStorage.setItem(SEEN_KEY, '1');
+  } catch {
+    // nulla da fare: si riaprirà la prossima volta.
+  }
+}
 
 export default function App() {
   const iso = useMemo(() => todayInRome(), []);
@@ -30,6 +46,9 @@ export default function App() {
   });
   const [stats, setStats] = useState<Stats>(() => readStats(dayNumber(iso)));
   const [showResult, setShowResult] = useState(false);
+  const [showRules, setShowRules] = useState(() => !hasSeenRules());
+  /** Indice del tentativo appena inviato: fa partire i commenti sulle cifre. */
+  const [celebrate, setCelebrate] = useState<number | null>(null);
   const previousStatus = useRef(game.status);
 
   const dateLabel = useMemo(
@@ -42,12 +61,10 @@ export default function App() {
     [],
   );
 
-  // Salvataggio a ogni mossa: chiudere il browser a metà riga non perde nulla.
   useEffect(() => {
     saveGame(iso, game);
   }, [iso, game]);
 
-  // Un risultato si registra una volta sola, anche se la pagina viene riaperta.
   useEffect(() => {
     if (game.status !== 'playing') {
       recordResult(game);
@@ -59,6 +76,13 @@ export default function App() {
     previousStatus.current = game.status;
   }, [game]);
 
+  // I commenti sulle cifre durano poco: sono un battito, non un pannello.
+  useEffect(() => {
+    if (celebrate === null) return;
+    const timer = window.setTimeout(() => setCelebrate(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [celebrate]);
+
   const handlePick = useCallback((digit: number) => {
     setGame((current) => pick(current, digit));
   }, []);
@@ -68,15 +92,22 @@ export default function App() {
   }, []);
 
   const handleSubmit = useCallback(() => {
-    setGame((current) => submit(current));
+    setGame((current) => {
+      const next = submit(current);
+      if (next !== current) setCelebrate(current.attempts.length);
+      return next;
+    });
   }, []);
 
-  // Tastiera fisica: le cifre, backspace, invio. Chi non può usare il touch
-  // gioca lo stesso, e non esiste nessun tasto che produca un errore.
+  const closeRules = useCallback(() => {
+    markRulesSeen();
+    setShowRules(false);
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (showResult) return;
+      if (showResult || showRules) return;
       if (event.key === 'Backspace') {
         event.preventDefault();
         handleUndo();
@@ -87,13 +118,11 @@ export default function App() {
         handleSubmit();
         return;
       }
-      if (/^[0-9]$/.test(event.key)) {
-        handlePick(Number(event.key));
-      }
+      if (/^[0-9]$/.test(event.key)) handlePick(Number(event.key));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [handlePick, handleSubmit, handleUndo, showResult]);
+  }, [handlePick, handleSubmit, handleUndo, showResult, showRules]);
 
   const attempt = lastAttempt(game);
   const comment = useMemo(() => {
@@ -116,7 +145,6 @@ export default function App() {
   }, [dateLabel, game]);
 
   const finished = game.status !== 'playing';
-  const pickable = options(game);
 
   return (
     <div className="app">
@@ -130,11 +158,25 @@ export default function App() {
             </p>
           )}
         </div>
-        <Dial digit={game.draft[game.draft.length - 1]} />
+        <div className="top__right">
+          <button
+            type="button"
+            className="help"
+            onClick={() => setShowRules(true)}
+            aria-label="Come si gioca"
+          >
+            ?
+          </button>
+          <Dial digit={game.draft[game.draft.length - 1]} />
+        </div>
       </header>
 
+      <p className="ruleline">
+        Parti da <b>{game.puzzle.start}</b> · ogni cifra <b>−1</b> <b>=</b> <b>+1</b> · sei passi
+      </p>
+
       <main className="stage">
-        <Board game={game} />
+        <Board game={game} celebrate={celebrate} />
       </main>
 
       <footer className="foot">
@@ -153,7 +195,7 @@ export default function App() {
           </div>
         ) : (
           <Keypad
-            options={pickable}
+            options={options(game)}
             onPick={handlePick}
             onUndo={handleUndo}
             onSubmit={handleSubmit}
@@ -163,11 +205,13 @@ export default function App() {
         )}
 
         {!finished && (
-          <p className="foot__privacy" title={STORAGE_HINT}>
+          <p className="foot__privacy">
             {game.attempts.length} / {ATTEMPTS} tentativi
           </p>
         )}
       </footer>
+
+      {showRules && <HowTo start={game.puzzle.start} onClose={closeRules} />}
 
       {showResult && finished && (
         <Result game={game} stats={stats} shareText={shareText} onClose={() => setShowResult(false)} />
