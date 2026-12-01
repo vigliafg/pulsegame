@@ -16,7 +16,7 @@
   --green: #5fe3a1;
   /* Lato di una casella: segue insieme larghezza e altezza dello schermo,
      così il tabellone entra intero anche su finestre basse. */
-  --cell: clamp(24px, min(calc((100vw - 128px) / 7), 5.2dvh), 46px);
+  --cell: clamp(22px, min(calc((100vw - 176px) / 7), 5.8dvh), 48px);
   --finger: cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
@@ -220,13 +220,19 @@ button {
   display: none;
 }
 
+.playfield {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: auto;
+}
+
 .board {
   display: grid;
   gap: 7px;
   width: fit-content;
-  /* Centrato quando c'è spazio, ancorato in alto quando non ce n'è:
-     così nessuna riga sparisce sotto il bordo. */
-  margin: auto;
   padding: 2px 0;
 }
 
@@ -358,8 +364,8 @@ button {
 .hits {
   display: grid;
   place-items: center;
-  width: 52px;
-  padding: 5px 3px;
+  width: 44px;
+  padding: 5px 2px;
   border-radius: 11px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.02);
@@ -428,24 +434,21 @@ button {
   animation: grow 0.5s var(--finger) both;
 }
 
-.keypad {
+.pad {
   display: grid;
   gap: 8px;
-}
-
-.keypad__digits {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  align-content: center;
 }
 
 .key {
   display: grid;
   place-items: center;
-  gap: 3px;
-  padding: 8px 0 10px;
+  gap: 1px;
+  width: 48px;
+  height: 54px;
+  padding: 4px 0 6px;
   border: 1px solid var(--line-strong);
-  border-radius: 16px;
+  border-radius: 15px;
   background: linear-gradient(180deg, #19202f, #11161f);
   color: var(--text);
   cursor: pointer;
@@ -473,7 +476,7 @@ button {
 }
 
 .key__digit {
-  font-size: clamp(22px, 6.4vw, 27px);
+  font-size: clamp(19px, 5.6vw, 24px);
   font-weight: 650;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -978,7 +981,7 @@ button {
 @media (max-height: 740px) {
   :root {
     /* Finestre basse: le caselle si stringono per non sacrificare una riga. */
-    --cell: clamp(22px, min(calc((100vw - 124px) / 7), 4.4dvh), 38px);
+    --cell: clamp(20px, min(calc((100vw - 176px) / 7), 5dvh), 40px);
   }
 
   .dial {
@@ -1003,12 +1006,14 @@ button {
   }
 
   .key {
-    padding: 6px 0 8px;
-    border-radius: 14px;
+    width: 46px;
+    height: 48px;
+    padding: 3px 0 4px;
+    border-radius: 13px;
   }
 
   .key__digit {
-    font-size: clamp(19px, 5vw, 23px);
+    font-size: 19px;
   }
 
   .ghost,

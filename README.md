@@ -14,8 +14,9 @@ quante cifre hai azzeccato.
 - Dopo ogni tentativo: **"3 su 6"**, cioè quante delle sei cifre scritte coincidono.
 - Si vince a **6 su 6** entro **7 tentativi**.
 
-Il tastierino ha tre tasti soli. Non si può digitare un salto, non si può inviare una riga
-incompleta, non esiste nessuno stato d'errore.
+I comandi sono tre tasti in colonna, a destra del tabellone: in alto la cifra più alta, in
+centro la stessa, in basso la più bassa. Non si può digitare un salto, non si può inviare
+una riga incompleta, non esiste nessuno stato d'errore.
 
 ## Numeri del gioco
 
@@ -126,9 +127,11 @@ perché le paroline sono più larghe delle caselle e altrimenti si sovrappongono
 scritto sotto la testata, e il punto di domanda apre la spiegazione illustrata con un
 esempio: la prima volta da sola, poi solo se la si chiede.
 
-**Perché il tastierino ha tre tasti.** Il vincolo del gioco è l'interfaccia, non una regola
-scritta: nessun salto è digitabile, quindi non serve spiegare niente e non esiste nessun
-errore da correggere. Dal `9` il tasto "uno in più" è lo `0`, e si impara premendo.
+**Perché tre tasti, e perché in colonna.** Il vincolo del gioco è l'interfaccia, non una
+regola scritta: nessun salto è digitabile, quindi non serve spiegare niente e non esiste
+nessun errore da correggere. La colonna mette in alto la cifra più alta e in basso la più
+bassa: la disposizione *è* la spiegazione, e il pollice trova il tasto senza leggere. Dal
+`9` il tasto "+1" è lo `0`, e si impara premendo.
 
 **Perché la cifra di partenza è fissa.** Con la partenza libera, `1 2 3 3 2` e `5 6 7 7 6`
 sono la stessa ipotesi e danno lo stesso punteggio: chi gioca crede di aver sbagliato

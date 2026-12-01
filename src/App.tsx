@@ -13,8 +13,8 @@ import {
 import { OPENING, commentFor, readyComment } from './engine/comments';
 import { Board } from './ui/Board';
 import { Dial } from './ui/Dial';
+import { Actions, MovePad } from './ui/Controls';
 import { HowTo } from './ui/HowTo';
-import { Keypad } from './ui/Keypad';
 import { Result } from './ui/Result';
 import { clearGame, loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
 
@@ -172,11 +172,18 @@ export default function App() {
       </header>
 
       <p className="ruleline">
-        Parti da <b>{game.puzzle.start}</b> · ogni cifra <b>−1</b> <b>=</b> <b>+1</b> · sei passi
+        Parti da <b>{game.puzzle.start}</b> · ogni cifra sale, resta o scende · sei passi
       </p>
 
       <main className="stage">
-        <Board game={game} celebrate={celebrate} />
+        <div className="playfield">
+          <Board game={game} celebrate={celebrate} />
+          <MovePad
+            options={options(game)}
+            onPick={handlePick}
+            disabled={finished || game.draft.length >= DIGITS}
+          />
+        </div>
       </main>
 
       <footer className="foot">
@@ -194,14 +201,7 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <Keypad
-            options={options(game)}
-            onPick={handlePick}
-            onUndo={handleUndo}
-            onSubmit={handleSubmit}
-            ready={canSubmit(game)}
-            disabled={game.draft.length >= DIGITS}
-          />
+          <Actions onUndo={handleUndo} onSubmit={handleSubmit} ready={canSubmit(game)} />
         )}
 
         {!finished && (
