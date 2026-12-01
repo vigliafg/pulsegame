@@ -85,6 +85,17 @@ export function puzzleFor(iso: string): Puzzle {
 }
 
 /**
+ * Un giorno a caso, per la modalità di prova.
+ *
+ * `puzzleForDay` è pura: qualsiasi intero le si passi produce un puzzle
+ * valido. La modalità prova sfrutta questo per generare ritmi nuovi su
+ * richiesta, senza toccare il puzzle del giorno.
+ */
+export function randomSeed(): number {
+  return Math.floor(Math.random() * RHYTHMS);
+}
+
+/**
  * Come in Wordle, ma su cifre: ogni posizione riceve un segnale.
  *
  *   hit  → la cifra è quella giusta, al posto giusto

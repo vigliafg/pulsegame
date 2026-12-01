@@ -9,10 +9,14 @@ type Props = {
   game: Game;
   stats: Stats;
   shareText: string;
+  /** Modalità prova: nessun dato registrato, quindi niente statistiche. */
+  test?: boolean;
+  /** Solo in modalità prova: genera subito un altro ritmo. */
+  onNewGame?: () => void;
   onClose: () => void;
 };
 
-export function Result({ game, stats, shareText, onClose }: Props) {
+export function Result({ game, stats, shareText, test = false, onNewGame, onClose }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState(false);
   const won = game.status === 'won';
@@ -81,18 +85,30 @@ export function Result({ game, stats, shareText, onClose }: Props) {
 
         <p className="sheet__note">
           Da {game.puzzle.start}, ogni cifra sale di uno, resta o scende di uno. Sei passi, sette cifre.
+          {test ? ' Modalità prova: la partita non è stata registrata.' : ''}
         </p>
 
-        <div className="sheet__actions">
-          <button type="button" className="primary" onClick={share}>
-            {copied ? 'copiato ✓' : 'condividi il risultato'}
-          </button>
-        </div>
-        <p className="sheet__share" aria-hidden="true">
-          {shareText}
-        </p>
+        {test ? (
+          <div className="sheet__actions">
+            <button type="button" className="primary" onClick={onNewGame}>
+              nuova partita di prova
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="sheet__actions">
+              <button type="button" className="primary" onClick={share}>
+                {copied ? 'copiato ✓' : 'condividi il risultato'}
+              </button>
+            </div>
+            <p className="sheet__share" aria-hidden="true">
+              {shareText}
+            </p>
+          </>
+        )}
 
-        <dl className="stats">
+        {!test && (
+          <dl className="stats">
           <div>
             <dt>partite</dt>
             <dd>{stats.played}</dd>
@@ -109,9 +125,11 @@ export function Result({ game, stats, shareText, onClose }: Props) {
             <dt>record</dt>
             <dd>{stats.maxStreak}</dd>
           </div>
-        </dl>
+          </dl>
+        )}
 
-        <div className="dist" aria-label="Distribuzione dei tentativi">
+        {!test && (
+          <div className="dist" aria-label="Distribuzione dei tentativi">
           {Array.from({ length: ATTEMPTS }, (_, i) => {
             const value = stats.distribution[i] ?? 0;
             return (
@@ -126,10 +144,15 @@ export function Result({ game, stats, shareText, onClose }: Props) {
               </div>
             );
           })}
-        </div>
+          </div>
+        )}
 
         <p className="sheet__tomorrow">
-          {won ? 'Domani il ritmo cambia. Tu no.' : 'Domani il ritmo cambia, e tu sai una cosa in più.'}
+          {test
+            ? 'Un altro ritmo, quando vuoi: il tasto ↻ oppure quello qui sopra.'
+            : won
+              ? 'Domani il ritmo cambia. Tu no.'
+              : 'Domani il ritmo cambia, e tu sai una cosa in più.'}
         </p>
         <p className="sheet__meta">sei passi · {STEPS + 1} cifre</p>
       </div>

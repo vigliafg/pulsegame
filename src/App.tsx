@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ATTEMPTS, DIGITS, dayNumber, puzzleFor, todayInRome } from './engine/puzzle';
+import {
+  ATTEMPTS,
+  DIGITS,
+  dayNumber,
+  puzzleFor,
+  puzzleForDay,
+  randomSeed,
+  todayInRome,
+} from './engine/puzzle';
 import {
   canSubmit,
   lastAttempt,
@@ -38,9 +46,23 @@ function markRulesSeen(): void {
 
 export default function App() {
   const iso = useMemo(() => todayInRome(), []);
+
+  /**
+   * Modalità prova: attiva in sviluppo o aggiungendo `?prova` all'indirizzo.
+   *
+   * In questa modalità il puzzle non è quello del giorno ma uno a caso, il
+   * tasto ↻ ne genera subito un altro, e niente viene salvato: né partita né
+   * statistiche. Serve a provare le regole, non a giocare la giornata.
+   */
+  const testMode = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    return import.meta.env.DEV || params.has('prova') || params.has('test');
+  }, []);
+
   const [game, setGame] = useState<Game>(() => {
-    // `?nuova` ricomincia la giornata: serve per provare, e per non restare
-    // bloccati su una partita finita.
+    if (testMode) return newGame(puzzleForDay(randomSeed()));
+    // `?nuova` ricomincia la giornata, per non restare bloccati su una
+    // partita finita.
     if (window.location.search.includes('nuova')) clearGame(iso);
     return loadGame(iso) ?? newGame(puzzleFor(iso));
   });
@@ -62,11 +84,11 @@ export default function App() {
   );
 
   useEffect(() => {
-    saveGame(iso, game);
-  }, [iso, game]);
+    if (!testMode) saveGame(iso, game);
+  }, [iso, game, testMode]);
 
   useEffect(() => {
-    if (game.status !== 'playing') {
+    if (!testMode && game.status !== 'playing') {
       recordResult(game);
       setStats(readStats(game.puzzle.day));
     }
@@ -74,7 +96,19 @@ export default function App() {
       setShowResult(true);
     }
     previousStatus.current = game.status;
-  }, [game]);
+  }, [game, testMode]);
+
+  /** Nuova partita di prova: un ritmo diverso dal precedente, e si riparte. */
+  const newTestGame = useCallback(() => {
+    setGame((current) => {
+      let seed = randomSeed();
+      while (seed === current.puzzle.day) seed = randomSeed();
+      return newGame(puzzleForDay(seed));
+    });
+    setCelebrate(null);
+    setShowResult(false);
+    previousStatus.current = 'playing';
+  }, []);
 
   // I commenti sulle cifre durano poco: sono un battito, non un pannello.
   useEffect(() => {
@@ -108,6 +142,11 @@ export default function App() {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (showResult || showRules) return;
+      if (testMode && (event.key === 'n' || event.key === 'N')) {
+        event.preventDefault();
+        newTestGame();
+        return;
+      }
       if (event.key === 'Backspace') {
         event.preventDefault();
         handleUndo();
@@ -122,7 +161,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [handlePick, handleSubmit, handleUndo, showResult, showRules]);
+  }, [handlePick, handleSubmit, handleUndo, newTestGame, showResult, showRules, testMode]);
 
   const attempt = lastAttempt(game);
   const comment = useMemo(() => {
@@ -159,6 +198,18 @@ export default function App() {
           )}
         </div>
         <div className="top__right">
+          {testMode && <span className="badge">prova</span>}
+          {testMode && (
+            <button
+              type="button"
+              className="help newgame"
+              onClick={newTestGame}
+              aria-label="Nuova partita di prova"
+              title="Nuova partita di prova (n)"
+            >
+              ↻
+            </button>
+          )}
           <button
             type="button"
             className="help"
@@ -214,7 +265,14 @@ export default function App() {
       {showRules && <HowTo start={game.puzzle.start} onClose={closeRules} />}
 
       {showResult && finished && (
-        <Result game={game} stats={stats} shareText={shareText} onClose={() => setShowResult(false)} />
+        <Result
+          game={game}
+          stats={stats}
+          shareText={shareText}
+          test={testMode}
+          onNewGame={newTestGame}
+          onClose={() => setShowResult(false)}
+        />
       )}
     </div>
   );

@@ -50,6 +50,25 @@ npm run build      # produce dist/
 npm run preview    # anteprima del build
 ```
 
+## Modalità prova
+
+Serve a provare le regole, non a giocare la giornata. Si attiva in due modi:
+
+- automaticamente con `npm run dev`;
+- su un sito pubblicato, aggiungendo `?prova` (o `?test`) all'indirizzo.
+
+In questa modalità:
+
+- il puzzle **non** è quello del giorno, ma uno a caso;
+- il tasto **↻** in alto (o il tasto `n` della tastiera) genera subito un nuovo
+  ritmo, diverso dal precedente;
+- niente viene salvato: né la partita né le statistiche, e la scheda finale
+  non mostra i dati.
+
+Il meccanismo sfrutta il fatto che `puzzleForDay(n)` è pura: qualsiasi intero
+produce un puzzle valido, quindi un seed casuale basta a generare un numero
+nuovo senza toccare il calendario.
+
 ## Ripartire da capo
 
 Aggiungi `?nuova` all'indirizzo (es. `http://localhost:4173/?nuova`) per azzerare la

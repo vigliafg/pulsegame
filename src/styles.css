@@ -108,7 +108,19 @@ button {
 .top__right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.badge {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 180, 82, 0.4);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .help {
