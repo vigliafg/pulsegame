@@ -1,0 +1,10 @@
+# Pubblicazione rapida con un solo comando:
+#   npx wrangler deploy
+# Cloudflare Pages non legge questo file: serve solo al deploy diretto
+# di Workers con asset statici. Vedi README.
+name = "ritmo"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

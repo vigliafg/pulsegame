@@ -124,6 +124,17 @@ Ogni `git push` su `main` ripubblica da solo. Il piano gratuito è più che suff
 non ci sono chiamate di rete a runtime, quindi nessuna richiesta a Cloudflare oltre a
 quella della pagina.
 
+### Deploy diretto, senza Pages
+
+```bash
+npm run build
+npx wrangler deploy
+```
+
+`wrangler.toml` pubblica `dist/` come asset statici su Workers, con il nome `ritmo`.
+Senza aver fatto login, `npx wrangler deploy --temporary` crea un account usa-e-getta e
+un link che scade dopo poche ore: comodo per far provare il gioco, non per durare.
+
 ## Scelte di progetto
 
 **Perché il feedback è insieme un numero e tre colori.** "4 su 6" si legge a ogni età e con
