@@ -21,7 +21,7 @@ import {
 import { OPENING, commentFor, readyComment } from './engine/comments';
 import { Board } from './ui/Board';
 import { Dial } from './ui/Dial';
-import { Actions, MovePad } from './ui/Controls';
+import { MovePad } from './ui/Controls';
 import { HowTo } from './ui/HowTo';
 import { Result } from './ui/Result';
 import { clearGame, loadGame, readStats, recordResult, saveGame, type Stats } from './storage';
@@ -69,8 +69,6 @@ export default function App() {
   const [stats, setStats] = useState<Stats>(() => readStats(dayNumber(iso)));
   const [showResult, setShowResult] = useState(false);
   const [showRules, setShowRules] = useState(() => !hasSeenRules());
-  /** Indice del tentativo appena inviato: fa partire i commenti sulle cifre. */
-  const [celebrate, setCelebrate] = useState<number | null>(null);
   const previousStatus = useRef(game.status);
 
   const dateLabel = useMemo(
@@ -105,32 +103,39 @@ export default function App() {
       while (seed === current.puzzle.day) seed = randomSeed();
       return newGame(puzzleForDay(seed));
     });
-    setCelebrate(null);
     setShowResult(false);
     previousStatus.current = 'playing';
   }, []);
 
-  // I commenti sulle cifre durano poco: sono un battito, non un pannello.
+  /**
+   * Il commento vive nel popup e, dopo un invio, resta in vista per un paio
+   * di secondi: il tempo di leggerlo, non di coprire i tasti.
+   */
+  const [showComment, setShowComment] = useState(false);
+  const attemptsSeen = useRef(game.attempts.length);
   useEffect(() => {
-    if (celebrate === null) return;
-    const timer = window.setTimeout(() => setCelebrate(null), 2400);
+    if (game.attempts.length <= attemptsSeen.current) {
+      attemptsSeen.current = game.attempts.length;
+      return;
+    }
+    attemptsSeen.current = game.attempts.length;
+    setShowComment(true);
+    const timer = window.setTimeout(() => setShowComment(false), 1800);
     return () => window.clearTimeout(timer);
-  }, [celebrate]);
+  }, [game.attempts.length]);
 
   const handlePick = useCallback((digit: number) => {
+    setShowComment(false);
     setGame((current) => pick(current, digit));
   }, []);
 
   const handleUndo = useCallback(() => {
+    setShowComment(false);
     setGame((current) => undo(current));
   }, []);
 
   const handleSubmit = useCallback(() => {
-    setGame((current) => {
-      const next = submit(current);
-      if (next !== current) setCelebrate(current.attempts.length);
-      return next;
-    });
+    setGame((current) => submit(current));
   }, []);
 
   const closeRules = useCallback(() => {
@@ -184,18 +189,25 @@ export default function App() {
   }, [dateLabel, game]);
 
   const finished = game.status !== 'playing';
+  const ready = canSubmit(game);
+  /* Il popup si apre quando la riga è completa, resta un attimo dopo
+     l'invio e, a partita finita, lascia il posto al risultato. */
+  const popup = ready || showComment || finished;
 
   return (
     <div className="app">
       <header className="top">
         <div className="top__brand">
           <h1>Pulse</h1>
-          <p className="top__date">{dateLabel}</p>
-          {stats.streak > 0 && (
-            <p className="top__streak">
-              <span aria-hidden="true">✦</span> serie {stats.streak}
-            </p>
-          )}
+          <p className="top__date">
+            {dateLabel}
+            {stats.streak > 0 && (
+              <span className="top__streak">
+                {' · '}
+                <span aria-hidden="true">✦</span> serie {stats.streak}
+              </span>
+            )}
+          </p>
         </div>
         <div className="top__right">
           {testMode && <span className="badge">prova</span>}
@@ -223,44 +235,44 @@ export default function App() {
       </header>
 
       <p className="ruleline">
-        Parti da <b>{game.puzzle.start}</b> · ogni cifra sale, resta o scende · sei passi
+        Parti da <b>{game.puzzle.start}</b> · ogni cifra sale, resta o scende · sette passi
       </p>
 
       <main className="stage">
         <div className="playfield">
-          <Board game={game} celebrate={celebrate} />
+          <Board game={game} />
           <MovePad
             options={options(game)}
             onPick={handlePick}
+            onUndo={handleUndo}
             disabled={finished || game.draft.length >= DIGITS}
+            canUndo={!finished && game.draft.length > 1}
           />
         </div>
       </main>
 
-      <footer className="foot">
-        <p className="comment" aria-live="polite">
-          <span className="comment__bar" aria-hidden="true" />
-          <span className="comment__text" key={`${game.attempts.length}-${comment}`}>
-            {comment}
-          </span>
-        </p>
+      {popup && (
+        <aside className="popup" role="status" aria-live="polite">
+          <p className="popup__comment">
+            <span className="popup__bar" aria-hidden="true" />
+            <span className="popup__text" key={`${game.attempts.length}-${comment}`}>
+              {comment}
+            </span>
+          </p>
 
-        {finished ? (
-          <div className="foot__done">
+          {ready && (
+            <button type="button" className="primary" onClick={handleSubmit}>
+              invia
+            </button>
+          )}
+
+          {finished && (
             <button type="button" className="primary" onClick={() => setShowResult(true)}>
               rivedi il risultato
             </button>
-          </div>
-        ) : (
-          <Actions onUndo={handleUndo} onSubmit={handleSubmit} ready={canSubmit(game)} />
-        )}
-
-        {!finished && (
-          <p className="foot__privacy">
-            {game.attempts.length} / {ATTEMPTS} tentativi
-          </p>
-        )}
-      </footer>
+          )}
+        </aside>
+      )}
 
       {showRules && <HowTo start={game.puzzle.start} onClose={closeRules} />}
 

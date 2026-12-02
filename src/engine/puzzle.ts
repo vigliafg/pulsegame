@@ -1,27 +1,27 @@
 /**
  * Il puzzle del giorno.
  *
- * Ogni giorno nasconde un ritmo di sei passi. Le cifre sono sette: la prima
- * è data (nessuno deve indovinarla), le altre sei seguono il ritmo.
+ * Ogni giorno nasconde un ritmo di sette passi. Le cifre sono otto: la prima
+ * è data (nessuno deve indovinarla), le altre sette seguono il ritmo.
  *
  * Il giorno sceglie il ritmo con una permutazione, non con un sorteggio:
- * così per 729 giorni nessun ritmo si ripete, e poi il ciclo riparte
+ * così per 2187 giorni nessun ritmo si ripete, e poi il ciclo riparte
  * esattamente nello stesso ordine.
  */
 
 import { MOVE_ORDER, walk, type Move } from './moves';
 
 /** Passi nascosti: ogni passo produce una cifra in più. */
-export const STEPS = 6;
+export const STEPS = 7;
 /** Cifre da scrivere in tutto, partenza compresa. */
 export const DIGITS = STEPS + 1;
 /** Tentativi disponibili. */
-export const ATTEMPTS = 7;
-/** Quanti ritmi esistono: 3 possibili passi per 6 posizioni. */
+export const ATTEMPTS = 6;
+/** Quanti ritmi esistono: 3 possibili passi per 7 posizioni. */
 export const RHYTHMS = 3 ** STEPS;
 /** Primo giorno del ciclo. */
 export const EPOCH = '2026-01-01';
-/** Moltiplicatore della permutazione: coprimo con 729 (non multiplo di 3). */
+/** Moltiplicatore della permutazione: coprimo con 2187 (non multiplo di 3). */
 const SCRAMBLE = 311;
 const MS_PER_DAY = 86_400_000;
 const ROME = 'Europe/Rome';
@@ -33,7 +33,7 @@ export type Puzzle = {
   start: number;
   /** Le sei mosse nascoste. */
   rhythm: Move[];
-  /** Le sette cifre da indovinare. */
+  /** Le otto cifre da indovinare. */
   target: number[];
 };
 
@@ -102,9 +102,9 @@ export function randomSeed(): number {
  *   near → la cifra esiste nel bersaglio, ma da un'altra parte
  *   miss → la cifra non compare
  *
- * Per i "near" si calcola anche la distanza dalla copia più vicina: il
- * gioco la usa per sbiadire il colore man mano che il posto giusto è
- * lontano. La distanza è in posizioni, da 1 a 5.
+ * Per i "near" si calcola anche la distanza dalla copia più vicina: non
+ * serve al colore (che è uno solo), ma a decidere quali copie si assegnano
+ * per prime. La distanza è in posizioni, da 1 a 6.
  *
  * Le ripetizioni si contano una volta sola: prima si assegnano i "hit", poi
  * i "near" si disputano le copie rimaste, partendo dalla coppia più vicina.
@@ -164,7 +164,7 @@ export function correctPositions(target: number[], guess: number[]): boolean[] {
 
 /**
  * Quante cifre del tentativo coincidono col bersaglio.
- * Si contano solo le sei cifre scritte dal giocatore: la partenza è data
+ * Si contano solo le sette cifre scritte dal giocatore: la partenza è data
  * a tutti, non vale punto.
  */
 export function hits(target: number[], guess: number[]): number {

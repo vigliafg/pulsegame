@@ -84,7 +84,7 @@ export function Result({ game, stats, shareText, test = false, onNewGame, onClos
         </p>
 
         <p className="sheet__note">
-          Da {game.puzzle.start}, ogni cifra sale di uno, resta o scende di uno. Sei passi, sette cifre.
+          Da {game.puzzle.start}, ogni cifra sale di uno, resta o scende di uno. Sette passi, otto cifre.
           {test ? ' Modalità prova: la partita non è stata registrata.' : ''}
         </p>
 
@@ -154,7 +154,7 @@ export function Result({ game, stats, shareText, test = false, onNewGame, onClos
               ? 'Domani il ritmo cambia. Tu no.'
               : 'Domani il ritmo cambia, e tu sai una cosa in più.'}
         </p>
-        <p className="sheet__meta">sei passi · {STEPS + 1} cifre</p>
+        <p className="sheet__meta">sette passi · {STEPS + 1} cifre</p>
       </div>
     </div>
   );

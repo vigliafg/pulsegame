@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulse · 20 colorazioni</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 28px 22px 60px;
+    background: #0d0f15;
+    color: #e8ecf5;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+      Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .intro { max-width: 760px; margin: 0 auto 26px; }
+  .intro h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .intro p { margin: 0 0 6px; font-size: 13px; line-height: 1.55; color: #9aa3b6; }
+  .intro b { color: #e8ecf5; font-weight: 600; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+  .chips span {
+    display: flex; align-items: center; gap: 5px;
+    padding: 3px 7px 3px 4px;
+    border: 1px solid #262b36; border-radius: 999px;
+    font-size: 10px; color: #9aa3b6; letter-spacing: 0.02em;
+  }
+  .chips i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  .chips b { color: #d6dbe7; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(322px, 1fr));
+    gap: 18px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  .card {
+    display: grid;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #242936;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #171a22, #12141b);
+    box-shadow: 0 20px 40px -30px #000;
+  }
+
+  .card__bar { display: flex; align-items: baseline; gap: 8px; padding: 0 4px; }
+  .card__num {
+    font-size: 10.5px; font-variant-numeric: tabular-nums;
+    color: #6f7889; letter-spacing: 0.04em;
+  }
+  .card__bar h2 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: 0.02em; }
+  .card__note { margin-left: auto; font-size: 10px; color: #7d8699; }
+  .card__pick {
+    display: none;
+    padding: 2px 7px; border-radius: 999px;
+    background: #2f6fe0; color: #fff;
+    font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .card.is-picked { border-color: #2f6fe0; box-shadow: 0 0 0 1px #2f6fe0, 0 20px 40px -30px #000; }
+  .card.is-picked .card__pick { display: inline-block; }
+  .card.is-picked .card__note { display: none; }
+
+  /* ---------- la schermata, ricalcata dal gioco vero ---------- */
+
+  .app {
+    display: grid;
+    gap: 8px;
+    padding: 12px 12px 10px;
+    border-radius: 14px;
+    color: var(--text);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(420px 300px at 50% -18%, var(--glow-1) 0%, transparent 62%),
+      radial-gradient(260px 220px at 100% 108%, var(--glow-2) 0%, transparent 58%);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .top__brand { display: grid; gap: 1px; }
+  .top__brand h1 {
+    margin: 0; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.24em; text-transform: uppercase;
+  }
+  .top__date { margin: 0; font-size: 8.5px; color: var(--muted); }
+  .top__streak { color: var(--accent); font-weight: 600; }
+  .top__right { display: flex; align-items: center; gap: 5px; }
+
+  .badge {
+    padding: 2px 6px; border-radius: 999px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 7px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+
+  .help {
+    width: 22px; height: 22px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--line-strong); border-radius: 50%;
+    background: var(--surface); color: var(--muted);
+    font-size: 10px; font-weight: 600;
+  }
+
+  .dial { position: relative; width: 50px; height: 50px; flex: none; }
+  .dial__tick {
+    position: absolute; left: 50%; top: 50%;
+    font-size: 5.5px; line-height: 1; color: var(--dim);
+    font-variant-numeric: tabular-nums;
+    transform: translate(-50%, -50%) rotate(calc(var(--i) * 36deg)) translateY(-19px)
+      rotate(calc(var(--i) * -36deg));
+  }
+  .dial__tick.is-on { color: var(--accent); font-weight: 700; }
+  .dial__needle::before {
+    content: ''; position: absolute; left: 50%; top: 1px;
+    width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);
+  }
+  .dial__value {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums;
+  }
+
+  .ruleline { margin: 0; text-align: center; font-size: 8.5px; color: var(--muted); }
+  .ruleline b { color: var(--accent); font-weight: 700; }
+
+  .playfield {
+    display: grid; grid-template-columns: auto;
+    align-items: center; justify-items: center; gap: 10px;
+  }
+  .board { display: grid; gap: 7px; }
+  .row__digits { display: grid; grid-template-columns: repeat(8, 24px); gap: 4px; }
+
+  .cell {
+    position: relative;
+    display: grid; place-items: center;
+    width: 24px; height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16.5px; font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 2px var(--shadow);
+  }
+  .cell.is-filled { border-color: var(--edge); }
+  .cell.is-pinned { color: var(--text); border-color: var(--edge); }
+  .cell.is-next { border-style: dashed; border-color: var(--pulse-b); }
+  .cell.is-hit { color: var(--hit-ink); border-color: var(--hit); background: var(--hit-bg); }
+  .cell.is-near { color: var(--near-ink); border-color: var(--near); background: var(--near-bg); }
+  .cell.is-miss { color: var(--miss-ink); border-color: var(--line-strong); background: var(--miss); }
+
+  .pad { display: flex; flex-direction: row-reverse; gap: 6px; }
+  .key {
+    width: 34px; height: 26px;
+    display: grid; place-items: center; gap: 0;
+    padding: 1px 0 2px;
+    border: 2px solid var(--line-strong); border-radius: 8px;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    box-shadow: 0 1px 2px var(--shadow);
+    color: var(--text);
+  }
+  .key__hint {
+    padding: 1px 3px; border-radius: 4px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 6.5px; font-weight: 750; line-height: 1; letter-spacing: 0.04em;
+  }
+  .key__digit { font-size: 10px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+  .key--undo { color: var(--muted); font-size: 11px; line-height: 1; }
+
+  .popup {
+    justify-self: end;
+    width: 68%;
+    display: grid; gap: 5px;
+    padding: 7px;
+    border: 1px solid var(--line-strong); border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 10px 20px -14px var(--shadow-lg);
+  }
+  .popup__comment {
+    position: relative; margin: 0; padding-left: 8px;
+    font-size: 8.5px; line-height: 1.4; color: var(--text);
+  }
+  .popup__bar {
+    position: absolute; left: 0; top: 2px; bottom: 2px; width: 2px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--accent), transparent);
+  }
+  .primary {
+    padding: 5px; border-radius: 7px; font-size: 9px; letter-spacing: 0.02em;
+    text-align: center;
+    border: 1px solid transparent;
+    background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
+    color: var(--accent-ink); font-weight: 700;
+    box-shadow: 0 8px 18px -12px var(--accent-glow);
+  }
+
+  .swatches { display: flex; align-items: center; gap: 4px; padding: 0 4px; }
+  .swatches i { width: 20px; height: 11px; border-radius: 3px; border: 1px solid rgba(255,255,255,.12); }
+  .swatches span { margin-left: auto; font-size: 9px; color: #6f7889; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Pulse · 20 colorazioni</h1>
+    <p>
+      La stessa schermata in venti palette. In tutte restano <b>tre soli segnali</b> per le
+      cifre: verde (giusta al posto giusto), arancione (giusta, altrove), nero (assente).
+      Cambiano sfondo, superfici, bordi e accento.
+    </p>
+    <p>La 03 (Cielo) è quella attiva; le altre restano pronte, si cambiano con un solo blocco.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+<script>
+  const themes = [
+    { name: 'Carta', note: 'neutra, calda', c: {
+      bg:'#f3f5fa', glow1:'#ffffff', glow2:'#e6ecf7', surface:'#ffffff', surface2:'#eef2f8', surface3:'#e6eaf2',
+      line:'#dfe4ee', lineStrong:'#b3c0d3', edge:'#8b9cb5', text:'#121724', muted:'#5c6678', dim:'#8b94a6',
+      accent:'#b06a00', accent1:'#ffcd74', accent2:'#efa438', accentInk:'#231703',
+      hit:'#17a35c', hitInk:'#0a5c33', near:'#e07b00', nearInk:'#8a4a00' } },
+    { name: 'Menta', note: 'fresca, verde acqua', c: {
+      bg:'#e9f8f1', glow1:'#ffffff', glow2:'#cdf0e0', surface:'#ffffff', surface2:'#e6f6ee', surface3:'#d9f0e4',
+      line:'#c9e9da', lineStrong:'#9fd6bf', edge:'#74b899', text:'#10241b', muted:'#4f6d60', dim:'#7e9c8f',
+      accent:'#0d7a58', accent1:'#7fe3b8', accent2:'#35b98a', accentInk:'#04241a',
+      hit:'#10a05e', hitInk:'#065c35', near:'#c9760a', nearInk:'#7a4600' } },
+    { name: 'Cielo', note: 'blu aperto', chosen: true, c: {
+      bg:'#e8f1fd', glow1:'#ffffff', glow2:'#cfe3fb', surface:'#ffffff', surface2:'#eaf2fd', surface3:'#ddebfb',
+      line:'#c8dbf2', lineStrong:'#9dbde4', edge:'#6f96c4', text:'#0e2140', muted:'#506b8c', dim:'#7f95b3',
+      accent:'#1a63c4', accent1:'#8cc4ff', accent2:'#4a95ee', accentInk:'#04182e',
+      hit:'#12945a', hitInk:'#05522f', near:'#cf7a05', nearInk:'#7d4700' } },
+    { name: 'Lavanda', note: 'viola morbido', c: {
+      bg:'#f0ecfd', glow1:'#ffffff', glow2:'#ddd3fa', surface:'#ffffff', surface2:'#f0eafd', surface3:'#e7dffb',
+      line:'#d8cdf3', lineStrong:'#b9a6e6', edge:'#977fd0', text:'#211a3d', muted:'#5f5580', dim:'#8b81a8',
+      accent:'#6a4cd6', accent1:'#b9a2ff', accent2:'#8a6cf0', accentInk:'#150a33',
+      hit:'#0f9d66', hitInk:'#045737', near:'#cf7708', nearInk:'#7c4500' } },
+    { name: 'Pesca', note: 'calda, estiva', c: {
+      bg:'#fff0e6', glow1:'#ffffff', glow2:'#ffdcc6', surface:'#ffffff', surface2:'#fff1e8', surface3:'#ffe7d8',
+      line:'#f5d6c3', lineStrong:'#eab99b', edge:'#cf9270', text:'#3a1f12', muted:'#7c5a49', dim:'#a38574',
+      accent:'#c2542a', accent1:'#ffb08a', accent2:'#f07a44', accentInk:'#2a0d03',
+      hit:'#0f9159', hitInk:'#04512e', near:'#c26b00', nearInk:'#733c00' } },
+    { name: 'Limone', note: 'giallo solare', c: {
+      bg:'#fdfae2', glow1:'#ffffff', glow2:'#f6eead', surface:'#ffffff', surface2:'#fdf9e0', surface3:'#f7f1c4',
+      line:'#eadfa9', lineStrong:'#d4c377', edge:'#b8a250', text:'#2c2a0c', muted:'#6d6a35', dim:'#979462',
+      accent:'#8a7300', accent1:'#ffe873', accent2:'#e9c626', accentInk:'#241d00',
+      hit:'#0d9356', hitInk:'#03502c', near:'#c46a00', nearInk:'#744000' } },
+    { name: 'Corallo', note: 'rosa acceso', c: {
+      bg:'#fff0f2', glow1:'#ffffff', glow2:'#ffd4dc', surface:'#ffffff', surface2:'#fff0f3', surface3:'#ffe3e9',
+      line:'#f6cfd7', lineStrong:'#eaa7b6', edge:'#cf7f92', text:'#3d1620', muted:'#7d4f5b', dim:'#a7838d',
+      accent:'#c22a4b', accent1:'#ff9db4', accent2:'#ef5c7d', accentInk:'#2b0710',
+      hit:'#0f9258', hitInk:'#04512e', near:'#c26a00', nearInk:'#733c00' } },
+    { name: 'Salvia', note: 'verde naturale', c: {
+      bg:'#edf5ea', glow1:'#ffffff', glow2:'#d6e8cb', surface:'#ffffff', surface2:'#eef6ea', surface3:'#e2efda',
+      line:'#d3e2c8', lineStrong:'#b0c79e', edge:'#8aa877', text:'#1c2a17', muted:'#56694b', dim:'#84997a',
+      accent:'#4d7a34', accent1:'#bcdda6', accent2:'#86bb65', accentInk:'#10200a',
+      hit:'#0d955a', hitInk:'#04502e', near:'#c46a00', nearInk:'#744000' } },
+    { name: 'Ghiaccio', note: 'azzurro freddo', c: {
+      bg:'#ecf6f9', glow1:'#ffffff', glow2:'#cdebf3', surface:'#ffffff', surface2:'#edf7fa', surface3:'#ddf1f6',
+      line:'#cde3ea', lineStrong:'#a3c8d5', edge:'#76a8b8', text:'#0f2a36', muted:'#4d6d7a', dim:'#7c9aa6',
+      accent:'#0f7b98', accent1:'#a3e2f0', accent2:'#63c6dd', accentInk:'#04202a',
+      hit:'#0e9358', hitInk:'#04512e', near:'#c46a00', nearInk:'#744000' } },
+    { name: 'Caffè', note: 'beige caldo', c: {
+      bg:'#f6efe5', glow1:'#fffdf8', glow2:'#e7d3bd', surface:'#fffdfa', surface2:'#f7f0e5', surface3:'#efe4d3',
+      line:'#e3d1bb', lineStrong:'#c8ab8b', edge:'#a98560', text:'#2e2116', muted:'#6d5745', dim:'#9a8676',
+      accent:'#8a5a2b', accent1:'#e8c49a', accent2:'#c99a63', accentInk:'#231304',
+      hit:'#0f8f56', hitInk:'#04502d', near:'#bf6900', nearInk:'#713b00' } },
+    { name: 'Notte', note: 'scuro, blu profondo', dark: true, c: {
+      bg:'#0e1626', glow1:'#15233c', glow2:'#0b1220', surface:'#17223a', surface2:'#131d31', surface3:'#1b2843',
+      line:'#26344f', lineStrong:'#3a4c6d', edge:'#5b739c', text:'#e9effc', muted:'#93a3c2', dim:'#6b7c9b',
+      accent:'#7fb4ff', accent1:'#8ec5ff', accent2:'#5a9bf0', accentInk:'#071426',
+      hit:'#3ddc84', hitInk:'#b8ffd8', near:'#ffab3d', nearInk:'#ffe0ae',
+      miss:'#0a1120', missInk:'#8d9ab5' } },
+    { name: 'Inchiostro', note: 'scuro, neutro', dark: true, c: {
+      bg:'#121418', glow1:'#1b1f26', glow2:'#0c0e12', surface:'#1b1f27', surface2:'#161a21', surface3:'#21262f',
+      line:'#2a2f39', lineStrong:'#3d4553', edge:'#5d6779', text:'#eef1f6', muted:'#9aa3b2', dim:'#6f7888',
+      accent:'#f0b429', accent1:'#ffd479', accent2:'#e8a416', accentInk:'#241a02',
+      hit:'#3ddc84', hitInk:'#b8ffd8', near:'#ffab3d', nearInk:'#ffe0ae',
+      miss:'#0d1014', missInk:'#7a8494' } },
+    { name: 'Bosco', note: 'scuro, verde', dark: true, c: {
+      bg:'#0b1a14', glow1:'#12281f', glow2:'#07110d', surface:'#12271e', surface2:'#0f2119', surface3:'#173127',
+      line:'#1e3d30', lineStrong:'#2e5745', edge:'#4a7a63', text:'#e4f6ec', muted:'#91b3a3', dim:'#6c8b7c',
+      accent:'#6be3a5', accent1:'#9ff0c4', accent2:'#4ecf8c', accentInk:'#04241a',
+      hit:'#48e08f', hitInk:'#b8ffd8', near:'#ffb04a', nearInk:'#ffe0ae',
+      miss:'#081310', missInk:'#7b9a8c' } },
+    { name: 'Tramonto', note: 'rosa e pesca', c: {
+      bg:'#fff0f3', glow1:'#ffffff', glow2:'#ffd7c7', surface:'#ffffff', surface2:'#fff1f5', surface3:'#ffe4ea',
+      line:'#f7cdd7', lineStrong:'#eda6b8', edge:'#d47e96', text:'#3a1522', muted:'#7c4f5d', dim:'#a58490',
+      accent:'#d13c6a', accent1:'#ffb3c6', accent2:'#ef6d92', accentInk:'#2c0714',
+      hit:'#0f9258', hitInk:'#04512e', near:'#c26a00', nearInk:'#733c00' } },
+    { name: 'Oceano', note: 'turchese', c: {
+      bg:'#e8f4f5', glow1:'#ffffff', glow2:'#c9e7ea', surface:'#ffffff', surface2:'#eaf6f7', surface3:'#dcf0f2',
+      line:'#c6e0e4', lineStrong:'#99c4cb', edge:'#6e9fa8', text:'#0b2830', muted:'#4a6c74', dim:'#7998a0',
+      accent:'#0d6f80', accent1:'#9fdde8', accent2:'#54bccd', accentInk:'#041e24',
+      hit:'#0f9358', hitInk:'#04512e', near:'#c46a00', nearInk:'#744000' } },
+    { name: 'Ciliegia', note: 'rosso acceso', c: {
+      bg:'#fff0f4', glow1:'#ffffff', glow2:'#ffd0dc', surface:'#ffffff', surface2:'#fff0f5', surface3:'#ffe2ea',
+      line:'#f5c7d3', lineStrong:'#e79fb2', edge:'#cc7288', text:'#3a0f1d', muted:'#7d4a58', dim:'#a68090',
+      accent:'#b3173f', accent1:'#ff9db5', accent2:'#ec5478', accentInk:'#2a0410',
+      hit:'#0f9258', hitInk:'#04512e', near:'#c26a00', nearInk:'#733c00' } },
+    { name: 'Pistacchio', note: 'verde lime', c: {
+      bg:'#f3fae7', glow1:'#ffffff', glow2:'#ddf0bd', surface:'#ffffff', surface2:'#f5fbe9', surface3:'#eaf6d6',
+      line:'#d9e9bb', lineStrong:'#bcd58c', edge:'#9abf5f', text:'#232b0e', muted:'#5f6f38', dim:'#8b9b64',
+      accent:'#65830f', accent1:'#d6ee8f', accent2:'#a9cf4b', accentInk:'#1b2203',
+      hit:'#0d9356', hitInk:'#03502c', near:'#c46a00', nearInk:'#744000' } },
+    { name: 'Panna', note: 'crema tenue', c: {
+      bg:'#fbf7ef', glow1:'#ffffff', glow2:'#efe3cd', surface:'#ffffff', surface2:'#fcf8f0', surface3:'#f4ecdd',
+      line:'#e8decc', lineStrong:'#cdbb9d', edge:'#ab9370', text:'#2a2418', muted:'#6b6150', dim:'#948a78',
+      accent:'#a67a1e', accent1:'#f0d08f', accent2:'#d9ac52', accentInk:'#241a04',
+      hit:'#0f8f57', hitInk:'#04502d', near:'#bf6900', nearInk:'#713b00' } },
+    { name: 'Neon', note: 'scuro ed elettrico', dark: true, c: {
+      bg:'#0a0a14', glow1:'#14112c', glow2:'#07070e', surface:'#14141f', surface2:'#101019', surface3:'#1a1a2a',
+      line:'#26263c', lineStrong:'#3b3b5c', edge:'#5b5b86', text:'#f1f1ff', muted:'#a0a0c6', dim:'#7474a0',
+      accent:'#b47cff', accent1:'#d3a8ff', accent2:'#9a56ff', accentInk:'#180430',
+      hit:'#2bff88', hitInk:'#b9ffd9', near:'#ff9f1c', nearInk:'#ffe1ae',
+      miss:'#06060c', missInk:'#7a7aa0' } },
+    { name: 'Quarzo', note: 'grigio minerale', c: {
+      bg:'#eef0f5', glow1:'#ffffff', glow2:'#dbe0ea', surface:'#ffffff', surface2:'#f1f3f8', surface3:'#e7eaf1',
+      line:'#d8dde8', lineStrong:'#b7bfd0', edge:'#8f9bb3', text:'#16181f', muted:'#5a6273', dim:'#8a92a3',
+      accent:'#5b6b8c', accent1:'#c3cfe4', accent2:'#94a7c9', accentInk:'#0f1522',
+      hit:'#12945a', hitInk:'#05522f', near:'#cf7a05', nearInk:'#7d4700' } }
+  ];
+
+  function rgba(hex, a) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  function varsFor(t) {
+    const c = t.c;
+    const dark = !!t.dark;
+    return {
+      '--bg': c.bg,
+      '--glow-1': c.glow1,
+      '--glow-2': c.glow2,
+      '--surface': c.surface,
+      '--surface-2': c.surface2,
+      '--surface-3': c.surface3,
+      '--line': c.line,
+      '--line-strong': c.lineStrong,
+      '--edge': c.edge,
+      '--text': c.text,
+      '--muted': c.muted,
+      '--dim': c.dim,
+      '--accent': c.accent,
+      '--accent-soft': rgba(c.accent1, dark ? 0.22 : 0.24),
+      '--accent-line': rgba(c.accent, 0.38),
+      '--accent-1': c.accent1,
+      '--accent-2': c.accent2,
+      '--accent-ink': c.accentInk,
+      '--accent-glow': rgba(c.accent1, 0.75),
+      '--shadow': rgba(c.text, dark ? 0.3 : 0.07),
+      '--shadow-lg': rgba(c.text, 0.35),
+      '--overlay': rgba(c.text, 0.28),
+      '--pulse-a': rgba(c.text, 0.22),
+      '--pulse-b': rgba(c.text, 0.5),
+      '--pulse-glow': rgba(c.text, 0.06),
+      '--hit': c.hit,
+      '--hit-ink': c.hitInk,
+      '--hit-bg': rgba(c.hit, dark ? 0.22 : 0.12),
+      '--near': c.near,
+      '--near-ink': c.nearInk,
+      '--near-bg': rgba(c.near, dark ? 0.22 : 0.12),
+      '--miss': c.miss || c.surface,
+      '--miss-ink': c.missInk || c.text
+    };
+  }
+
+  const cell = (cls, n) => `<span class="cell ${cls}">${n ?? ''}</span>`;
+  const emptyRow = () => `<div class="row"><div class="row__digits">${'<span class="cell"></span>'.repeat(8)}</div></div>`;
+
+  function screenHtml(t) {
+    const ticks = Array.from({ length: 10 }, (_, i) =>
+      `<span class="dial__tick${i === 9 ? ' is-on' : ''}" style="--i:${i}">${i}</span>`).join('');
+    return `
+      <div class="top">
+        <div class="top__brand">
+          <h1>Pulse</h1>
+          <p class="top__date">2 dicembre <span class="top__streak">· ✦ serie 3</span></p>
+        </div>
+        <div class="top__right">
+          <span class="badge">prova</span>
+          <span class="help">?</span>
+          <div class="dial">${ticks}<span class="dial__needle" style="position:absolute;inset:0;transform:rotate(324deg)"></span><span class="dial__value">9</span></div>
+        </div>
+      </div>
+      <p class="ruleline">Parti da <b>6</b> · ogni cifra sale, resta o scende · sette passi</p>
+      <div class="playfield">
+        <div class="board">
+          <div class="row"><div class="row__digits">
+            ${cell('is-filled is-pinned', 6)}${cell('is-filled is-hit', 7)}${cell('is-filled is-near', 8)}${cell('is-filled is-miss', 9)}${cell('is-filled is-miss', 0)}${cell('is-filled is-hit', 1)}${cell('is-filled is-near', 2)}${cell('is-filled is-miss', 3)}
+          </div></div>
+          <div class="row"><div class="row__digits">
+            ${cell('is-filled is-pinned', 6)}${cell('is-next')}${'<span class="cell"></span>'.repeat(6)}
+          </div></div>
+          ${emptyRow()}${emptyRow()}
+        </div>
+        <div class="pad">
+          <span class="key"><span class="key__hint">+1</span><span class="key__digit">7</span></span>
+          <span class="key"><span class="key__hint">=</span><span class="key__digit">6</span></span>
+          <span class="key"><span class="key__hint">−1</span><span class="key__digit">5</span></span>
+          <span class="key key--undo">⌫</span>
+        </div>
+      </div>
+      <div class="popup">
+        <p class="popup__comment"><span class="popup__bar"></span>Pronto. Un invio, e il ritmo dice la sua.</p>
+        <span class="primary">invia</span>
+      </div>`;
+  }
+
+  const grid = document.getElementById('grid');
+  const chips = document.getElementById('chips');
+
+  grid.innerHTML = themes.map((t, i) => {
+    const vars = Object.entries(varsFor(t)).map(([k, v]) => `${k}:${v}`).join(';');
+    const n = String(i + 1).padStart(2, '0');
+    return `
+      <article class="card${t.chosen ? ' is-picked' : ''}">
+        <header class="card__bar">
+          <span class="card__num">${n}</span>
+          <h2>${t.name}</h2>
+          <span class="card__pick">scelta</span>
+          <span class="card__note">${t.note}</span>
+        </header>
+        <div class="app" style="${vars}">${screenHtml(t)}</div>
+        <div class="swatches">
+          <i style="background:${t.c.bg}"></i>
+          <i style="background:${t.c.accent1}"></i>
+          <i style="background:${t.c.accent}"></i>
+          <i style="background:${t.c.hit}"></i>
+          <i style="background:${t.c.near}"></i>
+          <span>${t.c.bg.toUpperCase()} · ${t.c.accent.toUpperCase()}</span>
+        </div>
+      </article>`;
+  }).join('');
+
+  chips.innerHTML = themes.map((t, i) => `
+    <span><i style="background:linear-gradient(135deg, ${t.c.bg} 50%, ${t.c.accent1} 50%)"></i>
+    <b>${String(i + 1).padStart(2, '0')}</b>${t.name}</span>`).join('');
+</script>
+</body>
+</html>

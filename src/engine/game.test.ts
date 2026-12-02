@@ -54,7 +54,7 @@ describe('input', () => {
     expect(undo(back)).toBe(back);
   });
 
-  it('non accetta più di sette cifre', () => {
+  it('non accetta più di otto cifre', () => {
     let game = newGame(puzzle);
     for (let i = 0; i < DIGITS + 3; i += 1) game = pick(game, currentDigit(game));
     expect(game.draft).toHaveLength(DIGITS);

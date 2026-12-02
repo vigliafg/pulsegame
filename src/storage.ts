@@ -7,7 +7,7 @@
  */
 
 import type { Game } from './engine/game';
-import { ATTEMPTS } from './engine/puzzle';
+import { ATTEMPTS, DIGITS, STEPS } from './engine/puzzle';
 
 const GAME_KEY = (iso: string) => `pulse:game:${iso}`;
 const RECORDS_KEY = 'pulse:records';
@@ -16,7 +16,7 @@ export type DayRecord = {
   /** Giorni dall'inizio del ciclo. */
   day: number;
   won: boolean;
-  /** Tentativi usati (1-7). */
+  /** Tentativi usati (1-ATTEMPTS). */
   attempts: number;
 };
 
@@ -42,6 +42,9 @@ function write(key: string, value: unknown): void {
 export function loadGame(iso: string): Game | null {
   const saved = read<Game>(GAME_KEY(iso));
   if (!saved || !Array.isArray(saved.draft) || typeof saved.status !== 'string') return null;
+  // Una partita salvata con una sequenza di lunghezza diversa non vale più.
+  if (!Array.isArray(saved.puzzle?.target) || saved.puzzle.target.length !== DIGITS) return null;
+  if (!Array.isArray(saved.puzzle?.rhythm) || saved.puzzle.rhythm.length !== STEPS) return null;
   return saved;
 }
 
@@ -74,7 +77,7 @@ export type Stats = {
   won: number;
   streak: number;
   maxStreak: number;
-  /** Quante volte hai vinto con 1, 2, ... 7 tentativi. */
+  /** Quante volte hai vinto con 1, 2, ... ATTEMPTS tentativi. */
   distribution: number[];
 };
 

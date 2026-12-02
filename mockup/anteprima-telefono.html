@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>anteprima telefono</title>
+    <style>
+      body { margin: 0; background: #222; display: flex; gap: 18px; padding: 16px; }
+      figure { margin: 0; }
+      figcaption { color: #ccc; font: 12px system-ui; margin-bottom: 6px; }
+      iframe { border: 0; display: block; background: #e8f1fd; }
+    </style>
+  </head>
+  <body>
+    <figure>
+      <figcaption>390 × 844</figcaption>
+      <iframe id="a" src="/?prova" width="390" height="844"></iframe>
+    </figure>
+    <figure>
+      <figcaption>360 × 640</figcaption>
+      <iframe id="b" src="/?prova" width="360" height="640"></iframe>
+    </figure>
+    <script>
+      window.addEventListener('load', () => {
+        const out = [];
+        for (const id of ['a', 'b']) {
+          const f = document.getElementById(id);
+          const d = f.contentDocument;
+          const cell = d.querySelector('.cell');
+          const board = d.querySelector('.board');
+          const stage = d.querySelector('.stage');
+          const top = d.querySelector('.top');
+          const foot = d.querySelector('.foot');
+          out.push({
+            id,
+            cell: cell && cell.getBoundingClientRect().width,
+            boardH: board && board.getBoundingClientRect().height,
+            stageH: stage && stage.getBoundingClientRect().height,
+            topH: top && top.getBoundingClientRect().height,
+            footH: foot && foot.getBoundingClientRect().height
+          });
+        }
+        document.title = JSON.stringify(out);
+      });
+    </script>
+  </body>
+</html>

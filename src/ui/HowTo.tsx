@@ -17,7 +17,7 @@ const MOVES: { move: Move; hint: string }[] = [
 export function HowTo({ start, onClose }: { start: number; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   // Una riga d'esempio lunga come quella vera, con tre cifre accese in fondo.
-  const rhythm: Move[] = ['up', 'up', 'same', 'down', 'up', 'same'];
+  const rhythm: Move[] = ['up', 'up', 'same', 'down', 'up', 'same', 'up'];
   const example = [start];
   for (const move of rhythm) {
     example.push(step(example[example.length - 1], move));
@@ -47,7 +47,7 @@ export function HowTo({ start, onClose }: { start: number; onClose: () => void }
 
         <p className="sheet__kicker">Come si gioca</p>
         <h2 id="come-si-gioca" className="sheet__title">
-          Trova le sei cifre che seguono
+          Trova le sette cifre che seguono
         </h2>
 
         <ol className="steps">
@@ -88,33 +88,30 @@ export function HowTo({ start, onClose }: { start: number; onClose: () => void }
               3
             </span>
             <div>
-              <p className="step__title">Dopo l'invio scopri quante ne hai prese</p>
+              <p className="step__title">Dopo l'invio, ogni cifra si colora</p>
               <div className="step__demo">
-                {example.map((digit, index) => (
-                  <span
-                    key={index}
-                    className={`demo-cell${index === 0 ? ' is-pinned' : ''}${
-                      index >= 4 ? ' is-hit' : ''
-                    }`}
-                    style={{ '--i': index } as CSSProperties}
-                  >
-                    {digit}
-                  </span>
-                ))}
-                <span className="demo-hits">3 su 6</span>
+                {example.map((digit, index) => {
+                  const mark = index === 1 ? ' is-near' : index === 2 ? ' is-miss' : index >= 4 ? ' is-hit' : '';
+                  return (
+                    <span
+                      key={index}
+                      className={`demo-cell${index === 0 ? ' is-pinned' : ''}${mark}`}
+                      style={{ '--i': index } as CSSProperties}
+                    >
+                      {digit}
+                    </span>
+                  );
+                })}
               </div>
               <div className="legend">
                 <span className="legend__item">
-                  <i className="legend__chip is-hit">5</i> al posto giusto
+                  <i className="legend__chip is-hit">5</i> verde: giusta, al posto giusto
                 </span>
                 <span className="legend__item">
-                  <i className="legend__chip is-near">5</i> c'è, altrove
+                  <i className="legend__chip is-near">5</i> arancione: giusta, ma altrove
                 </span>
                 <span className="legend__item">
-                  <i className="legend__chip is-far">5</i> c'è, lontano
-                </span>
-                <span className="legend__item">
-                  <i className="legend__chip is-miss">5</i> assente
+                  <i className="legend__chip is-miss">5</i> nero: non c'è nel numero
                 </span>
               </div>
             </div>
